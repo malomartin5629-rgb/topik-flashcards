@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcards TOPIK 3 et 4</title>
+<meta name="claude:search" content="Application de flashcards pour réviser le vocabulaire coréen de niveau intermédiaire (TOPIK 3 et 4). On voit le mot en français, on retourne la carte pour voir le coréen (et pour les verbes et adjectifs, leur forme polie en -아요/어요), avec la prononciation réelle écrite en hangeul entre crochets, puis on indique si on le savait. Une grande carte au centre, des paquets de dix mots tirés au hasard, et on peut revoir à la fin seulement les cartes ratées, comme Anki ou Quizlet.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0047a0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TOPIK">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--ink:light-dark(#111418,#eef1f6);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#253045);--red:#cd2e3a;--blue:light-dark(#0047a0,#5b93e6);--card:light-dark(#ffffff,#161e2e);--back:light-dark(#0047a0,#123a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0;font-weight:700}
+h1 span{color:var(--red)}
+.count{color:var(--mute);font-size:14px}
+.pick{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:start}
+.pick>button{font-size:26px;padding:0}
+summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:700;background:var(--card)}
+summary::-webkit-details-marker{display:none}summary::after{content:"▾";color:var(--mute)}
+summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-top:8px;width:calc(100% + 128px);margin-inline:-64px;max-height:40vh;overflow-y:auto;padding:2px}
+nav button{padding:0;font-size:14px}
+nav button.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+nav button.ko{border-color:var(--red);color:var(--red)}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:6px}
+.scene{perspective:1400px;height:min(58vh,420px);min-height:280px}
+.card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s;cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;display:grid;place-items:center;padding:28px;text-align:center}
+.front{background:var(--card);border:1px solid var(--line);box-shadow:0 10px 40px light-dark(#0b1a3a18,#0006)}
+.back{background:var(--back);color:#fff;transform:rotateY(180deg)}
+.face small{position:absolute;top:18px;left:22px;font-size:13px;opacity:.7}
+.w{font-size:clamp(26px,6.5vw,46px);line-height:1.2;font-weight:500;overflow-wrap:anywhere}
+.ko{font-family:"Gowun Batang",serif;font-weight:700}
+.back .w.ko{font-size:clamp(32px,8vw,60px)}
+.po{margin-top:14px;font-family:"Gowun Batang",serif;font-size:clamp(22px,5vw,32px);display:flex;gap:10px;align-items:baseline;justify-content:center;flex-wrap:wrap}
+.po span{font:500 13px "Noto Sans KR",sans-serif;opacity:.75;border:1px solid currentColor;border-radius:6px;padding:1px 6px}
+.front .po{color:var(--blue)}
+.pr{margin-top:6px;font-family:"Gowun Batang",serif;font-size:clamp(20px,4.5vw,28px);opacity:.8}
+.po i{font-style:normal;opacity:.8;font-size:.85em}
+.hint{position:absolute;bottom:16px;font-size:13px;opacity:.6}
+.act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.act button{min-height:56px;font-weight:700;font-size:16px}
+#no{border-color:var(--red);color:var(--red)}
+#retry,#nx{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+#yes{background:var(--blue);border-color:var(--blue);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tools button{font-size:14px}
+.done{text-align:center;padding:30px 10px}
+.done b{font-size:40px;color:var(--red);display:block}
+footer{color:var(--mute);font-size:13px;text-align:center}
+kbd{font:inherit;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+@media(prefers-reduced-motion:reduce){.card,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Coréen · TOPIK <span>3 &amp; 4</span></h1><div class="count" id="total"></div></header>
+<div class="pick"><button id="prev" aria-label="Paquet précédent">‹</button><details id="dd"><summary id="cur"></summary><nav id="decks" aria-label="Paquets"></nav></details><button id="next" aria-label="Paquet suivant">›</button></div>
+<div><div class="bar"><i id="prog"></i></div><div class="meta"><span id="pos"></span><span id="score"></span></div></div>
+<div id="stage"></div>
+<div class="act" id="act"><button id="no">À revoir</button><button id="yes">Je savais</button></div>
+<div class="tools">
+<button id="flipBtn">Retourner</button>
+<button id="shuffle">Mélanger</button>
+<button id="dir">Sens : FR → KR</button>
+<button id="review">Seulement mes « à revoir »</button>
+<button id="reset">Remettre à zéro</button>
+</div>
+<footer>Touche la carte pour la retourner · <kbd>Espace</kbd> retourner · <kbd>→</kbd> je savais · <kbd>←</kbd> à revoir</footer>
+</main>
+<script>
+{
+const RAW={
+"Niveau 3":`expérience (vécue)|경험||경험|
+occasion, chance|기회||기회|
+relation|관계||관계|
+environnement|환경||환경|
+culture|문화||문화|
+société|사회||사회|
+économie|경제||경제|
+politique (domaine)|정치||정치|
+éducation|교육||교육|
+santé|건강||건강|
+maladie|질병||질병|
+symptôme|증상||증상|
+traitement médical|치료||치료|
+ordonnance|처방전||처방전|
+assurance|보험||보험|
+accident|사고||사고|
+accident de la route|교통사고||교통사고|
+circulation, transport|교통||교통|
+moyen de transport|교통수단||교통수단|
+transports en commun|대중교통||대중교통|
+arrêt (de bus)|정류장||정뉴장|
+correspondance (transport)|환승||환승|
+tarif|요금||요금|
+réduction, remise|할인||하린|
+reçu, ticket de caisse|영수증||영수증|
+remboursement|환불||환불|
+échange|교환||교환|
+retour d'un article|반품||반품|
+livraison|배송||배송|
+colis|택배||택빼|
+commande|주문||주문|
+prix|가격||가격|
+qualité|품질||품질|
+produit|제품||제품|
+marchandise|상품||상품|
+publicité|광고||광고|
+consommateur|소비자||소비자|
+consommation|소비||소비|
+production|생산||생산|
+vente|판매||판매|
+achat|구매||구매|
+client|고객||고객|
+lieu de travail|직장||직짱|
+métier|직업||지겁|
+employé|직원||지권|
+employé de bureau|회사원||회사원|
+patron|사장||사장|
+chef de département|부장||부장|
+collègue|동료||동뇨|
+aller au travail|출근||출근|
+quitter le travail|퇴근||퇴근|
+heures sup le soir|야근||야근|
+réunion|회의||회의|
+rapport|보고서||보고서|
+entretien d'embauche|면접||면접|
+trouver un emploi|취업||취업|
+être embauché|취직||취직|
+postuler|지원하다|지원해요|지원하다|지원해요
+expérience professionnelle|경력||경녁|
+salaire mensuel|월급||월급|
+salaire annuel|연봉||연봉|
+promotion (au travail)|승진||승진|
+retraite|은퇴||은퇴|
+tâches, travail|업무||엄무|
+plan, projet|계획||계획|
+objectif|목표||목표|
+résultat|결과||결과|
+cause|원인||워닌|
+raison|이유||이유|
+méthode|방법||방법|
+processus|과정||과정|
+situation|상황||상황|
+problème|문제||문제|
+résolution (d'un problème)|해결||해결|
+effort|노력||노력|
+succès|성공||성공|
+échec|실패||실패|
+décision|결정||결쩡|
+choix|선택||선택|
+opinion, avis|의견||의견|
+argument, affirmation|주장||주장|
+être pour|찬성||찬성|
+être contre, opposition|반대||반대|
+débat|토론||토론|
+explication|설명||설명|
+exposé, présentation|발표||발표|
+information|정보||정보|
+documents, données|자료||자료|
+enquête|조사||조사|
+recherche (étude)|연구||연구|
+expérience scientifique|실험||실험|
+conclusion|결론||결론|
+contenu|내용||내용|
+sujet, thème|주제||주제|
+titre|제목||제목|
+article de presse|기사||기사|
+émission, diffusion|방송||방송|
+technologie, technique|기술||기술|
+développement, progrès|발전||발쩐|
+changement|변화||변화|
+augmentation|증가||증가|
+diminution|감소||감소|
+différence|차이||차이|
+comparaison|비교||비교|
+caractéristique|특징||특찡|
+avantage|장점||장쩜|
+inconvénient|단점||단쩜|
+effet|효과||효과|
+influence|영향||영향|
+intérêt (pour qqch)|관심||관심|
+curiosité, intérêt|흥미||흥미|
+loisirs|여가||여가|
+tourisme|관광||관광|
+touriste|관광객||관광객|
+hébergement|숙소||숙쏘|
+réservation|예약||예약|
+programme, emploi du temps|일정||일쩡|
+départ|출발||출발|
+arrivée|도착||도착|
+paysage (vue)|경치||경치|
+paysage|풍경||풍경|
+nature|자연||자연|
+température (air)|기온||기온|
+humidité|습도||습또|
+saison des pluies|장마||장마|
+typhon|태풍||태풍|
+inondation|홍수||홍수|
+sécheresse|가뭄||가뭄|
+tremblement de terre|지진||지진|
+pollution de l'environnement|환경오염||환경오염|
+déchets|쓰레기||쓰레기|
+recyclage|재활용||재화룡|
+tri sélectif|분리수거||불리수거|
+énergie|에너지||에너지|
+économiser (ressources)|절약하다|절약해요|저랴카다|저랴캐요
+épargne|저축||저축|
+gaspillage|낭비||낭비|
+argent de poche|용돈||용똔|
+frais de vie|생활비||생활비|
+coût, frais|비용||비용|
+impôt|세금||세금|
+livret bancaire|통장||통장|
+compte bancaire|계좌||계좌|
+virement|송금||송금|
+prêt (bancaire)|대출||대출|
+intérêts (bancaires)|이자||이자|
+espèces, liquide|현금||현금|
+pièce de monnaie|동전||동전|
+billet de banque|지폐||지폐|
+monnaie (rendue)|잔돈||잔돈|
+famille élargie, parents|친척||친척|
+frères et sœurs|형제||형제|
+couple marié|부부||부부|
+mariage|결혼||결혼|
+divorce|이혼||이혼|
+le marié|신랑||실랑|
+la mariée|신부||신부|
+fiançailles|약혼||야콘|
+grossesse|임신||임신|
+accouchement|출산||출싼|
+élever des enfants|육아||유가|
+adolescent|청소년||청소년|
+adulte|성인||성인|
+personne âgée|노인||노인|
+génération|세대||세대|
+voisin|이웃||이욷|
+caractère, personnalité|성격||성껵|
+attitude|태도||태도|
+habitude|습관||습꽌|
+émotion|감정||감정|
+humeur|기분||기분|
+inquiétude|걱정||걱쩡|
+anxiété|불안||부란|
+tension, nervosité|긴장||긴장|
+déception|실망||실망|
+regret|후회||후회|
+être ému, touché|감동||감동|
+gratitude|감사||감사|
+confiance en soi|자신감||자신감|
+se vanter, fierté|자랑||자랑|
+avoir honte|부끄럽다|부끄러워요|부끄럽따|부끄러워요
+être embarrassé|창피하다|창피해요|창피하다|창피해요
+se sentir seul|외롭다|외로워요|외롭따|외로워요
+manquer (qqn/qqch)|그립다|그리워요|그립따|그리워요
+être contrarié|속상하다|속상해요|속쌍하다|속쌍해요
+se sentir oppressé, frustré|답답하다|답답해요|답따파다|답따패요
+se sentir injustement traité|억울하다|억울해요|어굴하다|어굴해요
+être déçu (par qqn)|섭섭하다|섭섭해요|섭써파다|섭써패요
+être pris de court|당황하다|당황해요|당황하다|당황해요
+être surpris|놀라다|놀라요|놀라다|놀라요
+être en colère|화가 나다|화가 나요|화가 나다|화가 나요
+être agacé|짜증이 나다|짜증이 나요|짜증이 나다|짜증이 나요
+avoir la flemme|귀찮다|귀찮아요|귀찬타|귀차나요
+s'ennuyer (rien à faire)|심심하다|심심해요|심심하다|심심해요
+ennuyeux|지루하다|지루해요|지루하다|지루해요
+être tout excité|신나다|신나요|신나다|신나요
+confortable, à l'aise|편하다|편해요|편하다|편해요
+inconfortable|불편하다|불편해요|불편하다|불편해요
+être habitué|익숙하다|익숙해요|익쑤카다|익쑤캐요
+peu familier, étranger|낯설다|낯설어요|낟썰다|낟써러요
+gêné, maladroit|어색하다|어색해요|어새카다|어새캐요
+gentil, aimable|친절하다|친절해요|친절하다|친절해요
+consciencieux|성실하다|성실해요|성실하다|성실해요
+travailleur, diligent|부지런하다|부지런해요|부지런하다|부지런해요
+paresseux|게으르다|게을러요|게으르다|게을러요
+méticuleux|꼼꼼하다|꼼꼼해요|꼼꼼하다|꼼꼼해요
+franc, honnête|솔직하다|솔직해요|솔찌카다|솔찌캐요
+modeste|겸손하다|겸손해요|겸손하다|겸손해요
+actif, proactif|적극적||적끅쩍|
+passif, réservé|소극적||소극쩍|
+positif|긍정적||긍정적|
+négatif|부정적||부정적|
+vif, dynamique|활발하다|활발해요|활발하다|활발해요
+posé, calme|차분하다|차분해요|차분하다|차분해요
+impatient, pressé|급하다|급해요|그파다|그패요
+sensible, susceptible|예민하다|예민해요|예민하다|예민해요
+timide, craintif|소심하다|소심해요|소심하다|소심해요
+obstination|고집||고집|
+mode, tendance|유행||유행|
+tenue vestimentaire|옷차림||옫차림|
+aller bien (à qqn)|어울리다|어울려요|어울리다|어울려요
+taille, mesure|치수||치쑤|
+tache|얼룩||얼룩|
+lavage|세탁||세탁|
+retouche, réparation (vêtement)|수선||수선|
+panne|고장||고장|
+réparation|수리||수리|
+installation|설치||설치|
+machine|기계||기계|
+mode d'emploi|사용법||사용뻡|
+notice|설명서||설명서|
+recharge|충전||충전|
+écran|화면||화면|
+connexion|연결||연결|
+recherche (internet)|검색||검색|
+sauvegarde, enregistrement|저장||저장|
+suppression|삭제||삭쩨|
+mot de passe|비밀번호||비밀번호|
+membre (inscrit)|회원||회원|
+inscription, adhésion|가입||가입|
+désinscription|탈퇴||탈퇴|
+demande, candidature|신청||신청|
+dépôt d'un dossier|접수||접쑤|
+documents administratifs|서류||서류|
+pièce d'identité|신분증||신분쯩|
+passeport|여권||여꿘|
+ambassade|대사관||대사관|
+institution publique|공공기관||공공기관|
+centre administratif de quartier|주민센터||주민센터|
+commissariat|경찰서||경찰써|
+caserne de pompiers|소방서||소방서|
+déclaration, signalement|신고||신고|
+perte (d'un objet)|분실||분실|
+objet perdu|분실물||분실물|
+voleur|도둑||도둑|
+crime|범죄||범죄|
+loi|법||법|
+règle|규칙||규칙|
+ordre (discipline)|질서||질써|
+étiquette, bonnes manières|예절||예절|
+politesse|예의||예의|
+invitation|초대||초대|
+visite|방문||방문|
+salutation|인사||인사|
+présentation (de qqn)|소개||소개|
+félicitations|축하||추카|
+consolation|위로||위로|
+excuses|사과||사과|
+pardon|용서||용서|
+service demandé, faveur|부탁||부탁|
+refus|거절||거절|
+permission|허락||허락|
+interdiction|금지||금지|
+guide, information|안내||안내|
+annonce, avis|공지||공지|
+panneau d'affichage|게시판||게시판|
+événement|행사||행사|
+festival|축제||축쩨|
+spectacle|공연||공연|
+exposition|전시회||전시회|
+musée|박물관||방물관|
+musée d'art|미술관||미술관|
+visite (d'un spectacle)|관람||괄람|
+spectateur|관객||관객|
+droit d'entrée|입장료||입짱뇨|
+guichet|매표소||매표소|
+siège, place|좌석||좌석|
+scène (théâtre)|무대||무대|
+acteur|배우||배우|
+écrivain|작가||작까|
+œuvre|작품||작품|
+roman|소설||소설|
+poème|시||시|
+essai (littéraire)|수필||수필|
+intrigue, résumé|줄거리||줄거리|
+personnage principal|주인공||주인공|
+réalisateur, entraîneur|감독||감독|
+scène (de film)|장면||장면|
+popularité|인기||인끼|
+match|경기||경기|
+athlète, joueur|선수||선수|
+compétition|시합||시합|
+remporter le titre|우승||우승|
+encourager, supporter|응원||응원|
+condition physique|체력||체력|
+poids corporel|몸무게||몸무게|
+bilan de santé|건강검진||건강검진|
+consultation médicale|진찰||진찰|
+hospitalisation|입원||이붠|
+sortie d'hôpital|퇴원||퇴원|
+opération chirurgicale|수술||수술|
+piqûre|주사||주사|
+blessure, plaie|상처||상처|
+blessure (accident, sport)|부상||부상|
+mal de tête|두통||두통|
+fièvre|열||열|
+toux|기침||기침|
+nez qui coule|콧물||콘물|
+digestion|소화||소화|
+allergie|알레르기||알레르기|
+appétit|식욕||시굑|
+nutrition|영양||영양|
+recette|요리법||요리뻡|
+ingrédient|재료||재료|
+assaisonnement|양념||양념|
+fade, pas assez salé|싱겁다|싱거워요|싱겁따|싱거워요
+salé|짜다|짜요|짜다|짜요
+savoureux (noisette, grillé)|고소하다|고소해요|고소하다|고소해요
+gras, écœurant|느끼하다|느끼해요|느끼하다|느끼해요
+avarié, abîmé|상하다|상해요|상하다|상해요
+griller, cuire au four|굽다|구워요|굽따|구워요
+faire sauter|볶다|볶아요|복따|보까요
+faire bouillir|끓이다|끓여요|끄리다|끄려요
+cuire à l'eau|삶다|삶아요|삼따|살마요
+frire|튀기다|튀겨요|튀기다|튀겨요
+couper en tranches|썰다|썰어요|썰다|써러요
+mélanger|섞다|섞어요|석따|서꺼요
+manger au restaurant|외식||외식|
+livraison de repas|배달||배달|
+en-cas|간식||간식|
+repas de nuit|야식||야식|
+plats d'accompagnement|반찬||반찬|
+bol, récipient|그릇||그륻|
+déménagement|이사||이사|
+loyer mensuel|월세||월쎄|
+location avec grosse caution|전세||전세|
+propriétaire|집주인||집쭈인|
+quartier|동네||동네|
+alentours|주변||주변|
+installations, équipements|시설||시설|
+commodités|편의시설||펴니시설|
+bruit|소음||소음|
+ménage|청소||청소|
+vaisselle|설거지||설거지|
+lessive|빨래||빨래|
+meuble|가구||가구|
+électroménager|가전제품||가전제품|
+semestre|학기||학끼|
+vacances scolaires|방학||방학|
+remise de diplôme|졸업||조럽|
+entrée à l'école|입학||이팍|
+matière principale (fac)|전공||전공|
+département (fac)|학과||학꽈|
+bourse d'études|장학금||장학끔|
+frais de scolarité|등록금||등녹끔|
+devoir, tâche|과제||과제|
+notes (résultats)|성적||성쩍|
+score|점수||점쑤|
+réussite (examen)|합격||합껵|
+échec (examen)|불합격||불합껵|
+cours magistral|강의||강의|
+professeur d'université|교수||교수|
+aîné (école, travail)|선배||선배|
+cadet (école, travail)|후배||후배|
+club étudiant|동아리||동아리|
+résidence universitaire|기숙사||기숙싸|
+études à l'étranger|유학||유학|
+étudiant étranger|유학생||유학쌩|
+séjour linguistique|어학연수||어항년수|
+langue étrangère|외국어||외구거|
+prononciation|발음||바름|
+grammaire|문법||문뻡|
+vocabulaire|어휘||어휘|
+expression|표현||표현|
+sens (d'un mot)|뜻||뜯|
+signification|의미||의미|
+traduction|번역||버녁|
+interprétation (orale)|통역||통역|
+dialecte|사투리||사투리|
+langue standard|표준어||표주너|
+conversation|대화||대화|
+communication|소통||소통|
+malentendu|오해||오해|
+conflit|갈등||갈뜽|
+dispute|다툼||다툼|
+réconciliation|화해||화해|
+augmenter (s'accroître)|늘다|늘어요|늘다|느러요
+diminuer|줄다|줄어요|줄다|주러요
+augmenter (qqch)|늘리다|늘려요|늘리다|늘려요
+réduire|줄이다|줄여요|주리다|주려요
+être changé|바뀌다|바뀌어요|바뀌다|바뀌어요
+changer (qqch)|바꾸다|바꿔요|바꾸다|바꿔요
+choisir|고르다|골라요|고르다|골라요
+fixer, décider|정하다|정해요|정하다|정해요
+rassembler, collectionner|모으다|모아요|모으다|모아요
+se rassembler|모이다|모여요|모이다|모여요
+partager, diviser|나누다|나눠요|나누다|나눠요
+emprunter|빌리다|빌려요|빌리다|빌려요
+prêter|빌려주다|빌려줘요|빌려주다|빌려줘요
+rembourser (une dette)|갚다|갚아요|갑따|가파요
+confier|맡기다|맡겨요|맏끼다|맏껴요
+se charger de|맡다|맡아요|맏따|마타요
+emporter, prendre soin de|챙기다|챙겨요|챙기다|챙겨요
+passer (faire un saut)|들르다|들러요|들르다|들러요
+passer (temps, lieu)|지나다|지나요|지나다|지나요
+partir, quitter|떠나다|떠나요|떠나다|떠나요
+déplacer|옮기다|옮겨요|옴기다|옴겨요
+perdre (un objet)|잃어버리다|잃어버려요|이러버리다|이러버려요
+oublier|잊어버리다|잊어버려요|이저버리다|이저버려요
+ramasser|줍다|주워요|줍따|주워요
+jeter|버리다|버려요|버리다|버려요
+se casser|깨지다|깨져요|깨지다|깨저요
+se fracturer|부러지다|부러져요|부러지다|부러저요
+se blesser|다치다|다쳐요|다치다|다처요
+tomber (par terre)|넘어지다|넘어져요|너머지다|너머저요
+glisser|미끄러지다|미끄러져요|미끄러지다|미끄러저요
+heurter|부딪치다|부딪쳐요|부딛치다|부딛처요
+tomber, échouer|떨어지다|떨어져요|떠러지다|떠러저요
+coller, être reçu (examen)|붙다|붙어요|붇따|부터요
+coller (qqch)|붙이다|붙여요|부치다|부처요
+tirer, sélectionner|뽑다|뽑아요|뽑따|뽀바요
+réparer, corriger|고치다|고쳐요|고치다|고처요
+tomber en panne|고장 나다|고장 나요|고장 나다|고장 나요
+allumer|켜다|켜요|켜다|켜요
+éteindre|끄다|꺼요|끄다|꺼요
+appuyer|누르다|눌러요|누르다|눌러요
+tirer (vers soi)|당기다|당겨요|당기다|당겨요
+pousser|밀다|밀어요|밀다|미러요
+tourner (qqch)|돌리다|돌려요|돌리다|돌려요
+secouer, agiter|흔들다|흔들어요|흔들다|흔드러요
+lancer|던지다|던져요|던지다|던저요
+attraper|잡다|잡아요|잡따|자바요
+rater, laisser échapper|놓치다|놓쳐요|녿치다|녿처요
+poser|놓다|놓아요|노타|노아요
+empiler, accumuler|쌓다|쌓아요|싸타|싸아요
+s'accumuler|쌓이다|쌓여요|싸이다|싸여요
+emballer|포장하다|포장해요|포장하다|포장해요
+déchirer, ouvrir (emballage)|뜯다|뜯어요|뜯따|뜨더요
+sortir (qqch de)|꺼내다|꺼내요|꺼내다|꺼내요
+mettre dans (un récipient)|담다|담아요|담따|다마요
+remplir|채우다|채워요|채우다|채워요
+vider|비우다|비워요|비우다|비워요
+essuyer, frotter|닦다|닦아요|닥따|다까요
+ranger, organiser|정리하다|정리해요|정니하다|정니해요
+vérifier|확인하다|확인해요|화긴하다|화긴해요
+contacter|연락하다|연락해요|열라카다|열라캐요
+assister à|참석하다|참석해요|참서카다|참서캐요
+participer|참여하다|참여해요|차며하다|차며해요
+être présent (en cours)|출석하다|출석해요|출써카다|출써캐요
+être absent|결석하다|결석해요|결써카다|결써캐요
+arriver en retard|지각하다|지각해요|지가카다|지가캐요
+repousser, reporter|미루다|미뤄요|미루다|미뤄요
+se dépêcher|서두르다|서둘러요|서두르다|서둘러요
+endurer|견디다|견뎌요|견디다|견뎌요
+se retenir, supporter|참다|참아요|참따|차마요
+tenir bon|버티다|버텨요|버티다|버텨요
+abandonner|포기하다|포기해요|포기하다|포기해요
+surmonter|극복하다|극복해요|극뽀카다|극뽀캐요
+relever un défi|도전하다|도전해요|도전하다|도전해요
+rivaliser|경쟁하다|경쟁해요|경쟁하다|경쟁해요
+gagner|이기다|이겨요|이기다|이겨요
+perdre (un match)|지다|져요|지다|저요
+faire match nul|비기다|비겨요|비기다|비겨요
+complimenter|칭찬하다|칭찬해요|칭찬하다|칭찬해요
+se faire gronder|혼나다|혼나요|혼나다|혼나요
+gronder|야단치다|야단쳐요|야단치다|야단처요
+remarques, sermon|잔소리||잔소리|
+tromper|속이다|속여요|소기다|소겨요
+mensonge|거짓말||거진말|
+croire|믿다|믿어요|믿따|미더요
+soupçonner|의심하다|의심해요|의심하다|의심해요
+suivre (une règle)|따르다|따라요|따르다|따라요
+enfreindre|어기다|어겨요|어기다|어겨요
+respecter, protéger|지키다|지켜요|지키다|지켜요
+informer|알리다|알려요|알리다|알려요
+transmettre|전하다|전해요|전하다|전해요
+révéler, éclairer|밝히다|밝혀요|발키다|발켜요
+cacher|숨기다|숨겨요|숨기다|숨겨요
+être révélé|드러나다|드러나요|드러나다|드러나요
+apparaître|나타나다|나타나요|나타나다|나타나요
+disparaître|사라지다|사라져요|사라지다|사라저요
+se produire, apparaître|생기다|생겨요|생기다|생겨요
+rester (être en reste)|남다|남아요|남따|나마요
+laisser|남기다|남겨요|남기다|남겨요
+manquer, ne pas suffire|모자라다|모자라요|모자라다|모자라요
+insuffisant|부족하다|부족해요|부조카다|부조캐요
+suffisant|충분하다|충분해요|충분하다|충분해요
+large, abondant|넉넉하다|넉넉해요|넝너카다|넝너캐요
+adapté, juste ce qu'il faut|알맞다|알맞아요|알맏따|알마자요
+adéquat, modéré|적당하다|적당해요|적땅하다|적땅해요
+pertinent|적절하다|적절해요|적쩔하다|적쩔해요
+compliqué|복잡하다|복잡해요|복짜파다|복짜패요
+simple|간단하다|간단해요|간단하다|간단해요
+simple, simpliste|단순하다|단순해요|단순하다|단순해요
+pratique|편리하다|편리해요|펼리하다|펼리해요
+utile|유용하다|유용해요|유용하다|유용해요
+dangereux|위험하다|위험해요|위험하다|위험해요
+sûr, en sécurité|안전하다|안전해요|안전하다|안전해요
+propre|깨끗하다|깨끗해요|깨끄타다|깨끄태요
+sale|더럽다|더러워요|더럽따|더러워요
+bruyant|시끄럽다|시끄러워요|시끄럽따|시끄러워요
+être bondé|붐비다|붐벼요|붐비다|붐벼요
+libre, peu occupé|한가하다|한가해요|한가하다|한가해요
+doux|부드럽다|부드러워요|부드럽따|부드러워요
+dur|딱딱하다|딱딱해요|딱따카다|딱따캐요
+tranchant|날카롭다|날카로워요|날카롭따|날카로워요
+épais|두껍다|두꺼워요|두껍따|두꺼워요
+fin, mince|얇다|얇아요|얄따|얄바요
+léger|가볍다|가벼워요|가볍따|가벼워요
+lourd|무겁다|무거워요|무겁따|무거워요
+étroit|좁다|좁아요|좁따|조바요
+profond|깊다|깊어요|깁따|기퍼요
+peu profond|얕다|얕아요|얃따|야타요
+lumineux|밝다|밝아요|박따|발가요
+sombre|어둡다|어두워요|어둡따|어두워요
+nuageux, trouble|흐리다|흐려요|흐리다|흐려요
+clair, dégagé|맑다|맑아요|막따|말가요
+foncé, concentré|진하다|진해요|진하다|진해요
+pâle, léger|연하다|연해요|연하다|연해요
+semblable|비슷하다|비슷해요|비스타다|비스태요
+identique|똑같다|똑같아요|똑깓따|똑까타요
+spécial|특별하다|특별해요|특뼐하다|특뼐해요
+ordinaire|평범하다|평범해요|평범하다|평범해요
+excellent|훌륭하다|훌륭해요|훌륭하다|훌륭해요
+remarquable|뛰어나다|뛰어나요|뛰어나다|뛰어나요
+célèbre|유명하다|유명해요|유명하다|유명해요
+nouveau|새롭다|새로워요|새롭따|새로워요
+ancien|오래되다|오래돼요|오래되다|오래돼요
+usé, vieux|낡다|낡아요|낙따|날가요
+soudain|갑자기||갑짜기|
+enfin (attendu)|드디어||드디어|
+finalement|마침내||마침내|
+au final|결국||결국|
+par hasard (est-ce que…)|혹시||혹씨|
+absolument, à coup sûr|반드시||반드시|
+sans faute|꼭||꼭|
+jamais, absolument pas|절대로||절때로|
+pas du tout|전혀||전혀|
+pas vraiment|별로||별로|
+presque|거의||거의|
+la plupart|대부분||대부분|
+toujours (constamment)|늘||늘|
+de plus en plus|점점||점점|
+continuellement|계속||계속|
+déjà (plus tôt que prévu)|벌써||벌써|
+déjà|이미||이미|
+à l'instant|방금||방금|
+tout de suite|금방||금방|
+bientôt|곧||곧|
+immédiatement|당장||당장|
+à l'avance|미리||미리|
+correctement|제대로||제대로|
+suffisamment|충분히||충분히|
+surtout|특히||트키|
+comme prévu, comme toujours|역시||역씨|
+en plus, de surcroît|게다가||게다가|
+donc (écrit)|그러므로||그러므로|
+par conséquent|따라서||따라서|
+cependant|그러나||그러나|
+au contraire, plutôt|오히려||오히려|
+plutôt (mieux vaut)|차라리||차라리|
+peu importe combien|아무리||아무리|
+exprès|일부러||일부러|
+tout seul (de soi-même)|저절로||저절로|
+à sa guise|마음대로||마음대로|
+à la légère, sans réfléchir|함부로||함부로|
+en cachette|몰래||몰래|
+assez, plutôt|꽤||꽤|
+beaucoup plus|훨씬||훨씬|
+encore plus|더욱||더욱|
+petit à petit|조금씩||조금씩|
+tel quel|그대로||그대로|
+mutuellement|서로||서로|
+directement, soi-même|직접||직쩝|
+séparément|따로||따로|`,
+"Niveau 4":`valeur|가치||가치|
+valeurs (système de)|가치관||가치관|
+individu|개인||개인|
+individualisme|개인주의||개인주의|
+communauté|공동체||공동체|
+groupe, collectif|집단||집딴|
+membre (d'un groupe)|구성원||구성원|
+rôle|역할||여칼|
+responsabilité|책임||채김|
+devoir, obligation|의무||의무|
+droit|권리||궐리|
+liberté|자유||자유|
+égalité|평등||평등|
+discrimination|차별||차별|
+préjugé|편견||편견|
+stéréotype|고정관념||고정관념|
+droits de l'homme|인권||인꿘|
+protection sociale|복지||복찌|
+système, institution|제도||제도|
+politique (mesure)|정책||정책|
+gouvernement|정부||정부|
+État, nation|국가||국까|
+peuple, citoyens|국민||궁민|
+citoyen|시민||시민|
+élection|선거||선거|
+vote|투표||투표|
+candidat|후보||후보|
+Assemblée nationale|국회||구쾨|
+législation|법률||범뉼|
+réglementation|규제||규제|
+limitation|제한||제한|
+autorisation officielle|허가||허가|
+sanction, punition|처벌||처벌|
+amende|벌금||벌금|
+infraction|위반||위반|
+dégâts, préjudice|피해||피해|
+victime|피해자||피해자|
+agresseur|가해자||가해자|
+compensation|보상||보상|
+indemnisation|배상||배상|
+litige|분쟁||분쟁|
+négociation|협상||협쌍|
+accord|합의||하비|
+contrat|계약||계약|
+condition|조건||조껀|
+critère|기준||기준|
+principe|원칙||원칙|
+but|목적||목쩍|
+intention|의도||의도|
+motivation|동기||동기|
+volonté|의지||의지|
+besoin, désir|욕구||욕꾸|
+désir ardent|욕망||용망|
+satisfaction|만족||만족|
+mécontentement|불만||불만|
+exigence|요구||요구|
+requête|요청||요청|
+proposition|제안||제안|
+conseil (recommandation)|충고||충고|
+conseil, avis|조언||조언|
+critique|비판||비판|
+blâme, reproche|비난||비난|
+remarque, signalement|지적||지적|
+évaluation|평가||평까|
+jugement|판단||판단|
+analyse|분석||분석|
+interprétation|해석||해석|
+point de vue|관점||관쩜|
+position (prise de)|입장||입짱|
+perspective, regard|시각||시각|
+logique|논리||놀리|
+fondement, justification|근거||근거|
+preuve|증거||증거|
+fait|사실||사실|
+vérité|진실||진실|
+réalité|현실||현실|
+phénomène|현상||현상|
+état|상태||상태|
+niveau|수준||수준|
+degré|정도||정도|
+étendue, portée|범위||버뮈|
+échelle, envergure|규모||규모|
+proportion, taux|비율||비율|
+poids, importance relative|비중||비중|
+statistiques|통계||통계|
+moyenne|평균||평균|
+cible, public visé|대상||대상|
+élément|요소||요소|
+facteur|요인||요인|
+structure|구조||구조|
+système (organisé)|체계||체계|
+fonction|기능||기능|
+performance (machine)|성능||성능|
+efficacité|효율||효율|
+capacité|능력||능녁|
+compétence, niveau|실력||실력|
+talent|재능||재능|
+aptitude|소질||소질|
+potentiel|잠재력||잠재력|
+expert|전문가||전문가|
+connaissance|지식||지식|
+sagesse|지혜||지혜|
+bon sens, culture générale|상식||상식|
+culture (instruction)|교양||교양|
+discipline, savoir|학문||항문|
+théorie|이론||이론|
+concept|개념||개념|
+principe (mécanisme)|원리||월리|
+loi (scientifique)|법칙||법칙|
+hypothèse|가설||가설|
+découverte|발견||발견|
+invention|발명||발명|
+développement (mise au point)|개발||개발|
+innovation|혁신||혁씬|
+de pointe|첨단||첨단|
+intelligence artificielle|인공지능||인공지능|
+industrie|산업||사넙|
+entreprise|기업||기업|
+grande entreprise|대기업||대기업|
+PME|중소기업||중소기업|
+création d'entreprise|창업||창업|
+gestion, management|경영||경영|
+investissement|투자||투자|
+revenus, bénéfices|수익||수익|
+profit|이익||이익|
+perte, préjudice|손해||손해|
+perte (financière)|손실||손실|
+chiffre d'affaires|매출||매출|
+exportation|수출||수출|
+importation, revenus|수입||수입|
+commerce international|무역||무역|
+marché|시장||시장|
+compétitivité|경쟁력||경쟁녁|
+coût de la vie|물가||물까|
+récession|불황||불황|
+prospérité, boom|호황||호황|
+chômage|실업||시럽|
+taux de chômage|실업률||시럼뉼|
+emploi (embauche)|고용||고용|
+poste, travail|일자리||일짜리|
+emploi précaire|비정규직||비정규직|
+emploi permanent|정규직||정규직|
+travail, labeur|노동||노동|
+salarié, travailleur|근로자||글로자|
+main-d'œuvre|인력||일력|
+ressources|자원||자원|
+bénévolat|자원봉사||자원봉사|
+don|기부||기부|
+soutien, parrainage|후원||후원|
+partage|나눔||나눔|
+faible natalité|저출산||저출싼|
+vieillissement (population)|고령화||고령화|
+population|인구||인구|
+urbanisation|도시화||도시화|
+campagne (zone rurale)|농촌||농촌|
+région|지역||지역|
+province|지방||지방|
+région de Séoul|수도권||수도꿘|
+logement, habitat|주거||주거|
+embouteillage|교통체증||교통체증|
+climat|기후||기후|
+changement climatique|기후변화||기후변화|
+réchauffement climatique|지구온난화||지구온난화|
+gaz à effet de serre|온실가스||온실가스|
+particules fines|미세먼지||미세먼지|
+écosystème|생태계||생태계|
+extinction (espèce)|멸종||멸쫑|
+protection|보호||보호|
+préservation|보존||보존|
+dégradation|훼손||훼손|
+pollution|오염||오염|
+émission (rejet)|배출||배출|
+écologique|친환경||친환경|
+produit jetable|일회용품||일회용품|
+substitution, remplacement|대체||대체|
+énergie renouvelable|재생에너지||재생에너지|
+tradition|전통||전통|
+coutume|풍습||풍습|
+usage, convention|관습||관습|
+patrimoine culturel|문화재||문화재|
+héritage|유산||유산|
+ancêtre|조상||조상|
+fête traditionnelle|명절||명절|
+rite aux ancêtres (fêtes)|차례||차례|
+culte des ancêtres|제사||제사|
+salutation du Nouvel An|세배||세배|
+visite aux tombes|성묘||성묘|
+art|예술||예술|
+création (artistique)|창작||창작|
+créativité|창의력||창의력|
+imagination|상상력||상상녁|
+sensibilité|감성||감성|
+raison (faculté)|이성||이성|
+instinct|본능||본능|
+psychologie|심리||심니|
+esprit, mental|정신||정신|
+conscience|의식||의식|
+inconscient|무의식||무의식|
+penchant, tendance|성향||성향|
+individualité|개성||개성|
+identité|정체성||정체썽|
+amour-propre, fierté|자존심||자존심|
+estime de soi|자존감||자존감|
+complexe d'infériorité|열등감||열뜽감|
+empathie|공감||공감|
+attention aux autres|배려||배려|
+respect|존중||존중|
+confiance|신뢰||실뢰|
+dépendance|의존||의존|
+indépendance|독립||동닙|
+autonomie|자립||자립|
+adaptation|적응||저긍|
+crise|위기||위기|
+effet secondaire|부작용||부자굥|
+addiction|중독||중독|
+prévention|예방||예방|
+contre-mesure|대책||대책|
+alternative|대안||대안|
+solution|해결책||해결책|
+moyen, plan d'action|방안||방안|
+stratégie|전략||절략|
+procédure|절차||절차|
+étape|단계||단계|
+déroulement|진행||진행|
+mise en œuvre (projet)|추진||추진|
+application, réalisation|실시||실씨|
+entrée en vigueur|시행||시행|
+introduction, adoption|도입||도입|
+élargissement|확대||확때|
+réduction (d'échelle)|축소||축쏘|
+renforcement|강화||강화|
+assouplissement|완화||완화|
+amélioration|개선||개선|
+progrès, amélioration|향상||향상|
+aggravation|악화||아콰|
+rétablissement|회복||회복|
+maintien|유지||유지|
+propagation|확산||확싼|
+généralisation, diffusion|보급||보급|
+forte hausse|급증||급쯩|
+forte baisse|급감||급깜|
+tendance (courbe)|추세||추세|
+évolution, tendances|동향||동향|
+perspectives|전망||전망|
+prédiction|예측||예측|
+prévision|예상||예상|
+attente, espoir|기대||기대|
+préoccupation|우려||우려|
+controverse|논란||놀란|
+point litigieux|쟁점||쟁쩜|
+opinion publique|여론||여론|
+presse, médias|언론||얼론|
+médias de masse|대중매체||대중매체|
+reportage (info)|보도||보도|
+journaliste|기자||기자|
+collecte d'info (reportage)|취재||취재|
+publication|출판||출판|
+lecteur|독자||독짜|
+téléspectateur|시청자||시청자|
+audimat|시청률||시청뉼|
+média, support|매체||매체|
+promotion, communication|홍보||홍보|
+rumeur|소문||소문|
+commentaire malveillant|악플||악플|
+vie privée|사생활||사생활|
+données personnelles|개인정보||개인정보|
+fuite (d'infos)|유출||유출|
+sécurité (informatique)|보안||보안|
+équilibre|균형||균형|
+harmonie|조화||조화|
+opposition, confrontation|대립||대립|
+collision, affrontement|충돌||충돌|
+contradiction|모순||모순|
+souvenir|추억||추억|
+considérer comme|간주하다|간주해요|간주하다|간주해요
+souligner|강조하다|강조해요|강조하다|강조해요
+prêter attention à|주목하다|주목해요|주모카다|주모캐요
+reconnaître, admettre|인정하다|인정해요|인정하다|인정해요
+nier|부정하다|부정해요|부정하다|부정해요
+accepter, accueillir|수용하다|수용해요|수용하다|수용해요
+refuser, rejeter|거부하다|거부해요|거부하다|거부해요
+refléter, prendre en compte|반영하다|반영해요|바녕하다|바녕해요
+réfuter|반박하다|반박해요|반바카다|반바캐요
+persuader|설득하다|설득해요|설뜨카다|설뜨캐요
+présenter, proposer|제시하다|제시해요|제시하다|제시해요
+fournir|제공하다|제공해요|제공하다|제공해요
+soumettre, remettre|제출하다|제출해요|제출하다|제출해요
+soulever (une question)|제기하다|제기해요|제기하다|제기해요
+provenir de|비롯되다|비롯돼요|비롣뙤다|비롣뙈요
+entraîner (conséquence)|초래하다|초래해요|초래하다|초래해요
+causer|야기하다|야기해요|야기하다|야기해요
+provoquer, induire|유발하다|유발해요|유발하다|유발해요
+déclencher, susciter|일으키다|일으켜요|이르키다|이르켜요
+exercer (une influence)|미치다|미쳐요|미치다|미처요
+causer (du tort)|끼치다|끼쳐요|끼치다|끼처요
+occuper (une part)|차지하다|차지해요|차지하다|차지해요
+atteindre (un chiffre)|달하다|달해요|달하다|달해요
+cesser, s'arrêter à|그치다|그쳐요|그치다|그처요
+séjourner, demeurer|머무르다|머물러요|머무르다|머물러요
+échapper à, sortir de|벗어나다|벗어나요|버서나다|버서나요
+subir, traverser|겪다|겪어요|격따|겨꺼요
+jouir de, profiter|누리다|누려요|누리다|누려요
+obtenir|얻다|얻어요|얻따|어더요
+être doté de|갖추다|갖춰요|갇추다|갇춰요
+préparer, se procurer|마련하다|마련해요|마련하다|마련해요
+garantir, s'assurer|확보하다|확보해요|확뽀하다|확뽀해요
+exploiter, tirer parti|활용하다|활용해요|화룡하다|화룡해요
+faire face|대처하다|대처해요|대처하다|대처해요
+réagir, répondre|대응하다|대응해요|대응하다|대응해요
+traiter (une affaire)|처리하다|처리해요|처리하다|처리해요
+gérer|관리하다|관리해요|괄리하다|괄리해요
+diriger, exploiter|운영하다|운영해요|우녕하다|우녕해요
+régler, doser|조절하다|조절해요|조절하다|조절해요
+ajuster, coordonner|조정하다|조정해요|조정하다|조정해요
+contrôler|통제하다|통제해요|통제하다|통제해요
+freiner, réprimer|억제하다|억제해요|억쩨하다|억쩨해요
+empêcher|방지하다|방지해요|방지하다|방지해요
+compléter, combler|보완하다|보완해요|보완하다|보완해요
+modifier|변경하다|변경해요|변경하다|변경해요
+corriger|수정하다|수정해요|수정하다|수정해요
+examiner|검토하다|검토해요|검토하다|검토해요
+inspecter|점검하다|점검해요|점검하다|점검해요
+mesurer|측정하다|측정해요|측쩡하다|측쩡해요
+estimer|추정하다|추정해요|추정하다|추정해요
+s'appuyer sur|의지하다|의지해요|의지하다|의지해요
+contribuer|기여하다|기여해요|기여하다|기여해요
+apporter sa contribution|공헌하다|공헌해요|공헌하다|공헌해요
+coopérer|협력하다|협력해요|혐녀카다|혐녀캐요
+collaborer, prêter concours|협조하다|협조해요|협쪼하다|협쪼해요
+poursuivre (un idéal)|추구하다|추구해요|추구하다|추구해요
+concrétiser|실현하다|실현해요|실현하다|실현해요
+atteindre (un objectif)|달성하다|달성해요|달썽하다|달썽해요
+accomplir|이루다|이뤄요|이루다|이뤄요
+réussir, accomplir|성취하다|성취해요|성취하다|성취해요
+déployer (son talent)|발휘하다|발휘해요|발휘하다|발휘해요
+montrer, révéler|드러내다|드러내요|드러내다|드러내요
+décrire|묘사하다|묘사해요|묘사하다|묘사해요
+symboliser|상징하다|상징해요|상징하다|상징해요
+signifier|의미하다|의미해요|의미하다|의미해요
+représenter, montrer|나타내다|나타내요|나타내다|나타내요
+transmettre (message)|전달하다|전달해요|전달하다|전달해요
+partager (infos)|공유하다|공유해요|공유하다|공유해요
+échanger (culture)|교류하다|교류해요|교류하다|교류해요
+céder|양보하다|양보해요|양보하다|양보해요
+faire un compromis|타협하다|타협해요|타혀파다|타혀패요
+hésiter|망설이다|망설여요|망서리다|망서려요
+se tracasser, réfléchir|고민하다|고민해요|고민하다|고민해요
+se rendre compte|깨닫다|깨달아요|깨닫따|깨다라요
+se remémorer|떠올리다|떠올려요|떠올리다|떠올려요
+se souvenir (du passé)|회상하다|회상해요|회상하다|회상해요
+deviner|짐작하다|짐작해요|짐자카다|짐자캐요
+espérer, attendre|기대하다|기대해요|기대하다|기대해요
+craindre|우려하다|우려해요|우려하다|우려해요
+se faire du souci|염려하다|염려해요|염녀하다|염녀해요
+être rassuré|안심하다|안심해요|안심하다|안심해요
+s'émerveiller|감탄하다|감탄해요|감탄하다|감탄해요
+naturel, évident|당연하다|당연해요|당연하다|당연해요
+convenable, mérité|마땅하다|마땅해요|마땅하다|마땅해요
+inévitable|불가피하다|불가피해요|불가피하다|불가피해요
+colossal|막대하다|막대해요|막때하다|막때해요
+considérable|상당하다|상당해요|상당하다|상당해요
+grave, sérieux|심각하다|심각해요|심가카다|심가캐요
+acharné, féroce|치열하다|치열해요|치열하다|치열해요
+net, distinct|뚜렷하다|뚜렷해요|뚜려타다|뚜려태요
+clair, certain|분명하다|분명해요|분명하다|분명해요
+précis, explicite|명확하다|명확해요|명화카다|명화캐요
+ambigu|모호하다|모호해요|모호하다|모호해요
+vague, flou|막연하다|막연해요|마견하다|마견해요
+concret|구체적||구체적|
+abstrait|추상적||추상적|
+objectif|객관적||객꽌적|
+subjectif|주관적||주관적|
+rationnel|합리적||함니적|
+efficace|효율적||효율적|
+systématique|체계적||체계적|
+fondamental|근본적||근본적|
+essentiel|본질적||본질쩍|
+temporaire|일시적||일씨적|
+durable, continu|지속적||지속쩍|
+à long terme|장기적||장기적|
+à court terme|단기적||단기적|
+global, d'ensemble|전반적||전반적|
+partiel|부분적||부분적|
+relatif|상대적||상대적|
+absolu|절대적||절때적|
+représentatif|대표적||대표적|
+universel|보편적||보편적|
+général, commun|일반적||일반적|
+unique, original|독특하다|독특해요|독트카다|독트캐요
+varié|다양하다|다양해요|다양하다|다양해요
+riche, abondant|풍부하다|풍부해요|풍부하다|풍부해요
+bien que|비록||비록|
+même si (hypothèse)|설령||설령|
+effectivement, vraiment|과연||과연|
+comme si|마치||마치|
+mais enfin (diable)|도대체||도대체|
+carrément, dès le départ|아예||아예|
+absolument pas (impossible)|도저히||도저히|
+extrêmement|무척||무척|
+considérablement|상당히||상당히|
+excessivement|지나치게||지나치게|
+dans l'ensemble|대체로||대체로|
+principalement|주로||주로|
+graduellement|점차||점차|
+brusquement|급격히||급껴키|
+régulièrement, avec constance|꾸준히||꾸준히|
+sans cesse|끊임없이||끄니멉씨|
+toujours (encore)|여전히||여전히|
+justement, pile|마침||마침|
+par hasard|우연히||우연히|
+naturellement|당연히||당연히|
+jamais (au grand jamais)|결코||결코|
+en revanche|반면에||반며네|
+d'autre part|한편||한편|
+c'est-à-dire|즉||즉|
+de plus, qui plus est|더구나||더구나|
+non seulement… mais aussi|뿐만 아니라||뿐만 아니라|
+malgré cela|그럼에도 불구하고||그러메도 불구하고|
+en tout cas|아무튼||아무튼|
+quoi qu'il en soit|어쨌든||어짿뜬|
+seulement alors|비로소||비로소|
+par exemple (supposons)|가령||가령|
+par exemple (écrit)|예컨대||예컨대|
+soi-disant, ce qu'on appelle|이른바||이른바|`,
+"Expressions":`avoir beaucoup de relations|발이 넓다|발이 넓어요|바리 널따|바리 널버요
+servir de grosses portions, généreux|손이 크다|손이 커요|소니 크다|소니 커요
+être exigeant|눈이 높다|눈이 높아요|누니 놉따|누니 노파요
+savoir garder un secret|입이 무겁다|입이 무거워요|이비 무겁따|이비 무거워요
+ne pas savoir tenir sa langue|입이 가볍다|입이 가벼워요|이비 가볍따|이비 가벼워요
+être crédule|귀가 얇다|귀가 얇아요|귀가 얄따|귀가 얄바요
+être effronté|얼굴이 두껍다|얼굴이 두꺼워요|얼구리 두껍따|얼구리 두꺼워요
+être jaloux|배가 아프다|배가 아파요|배가 아프다|배가 아파요
+être débordé|눈코 뜰 새 없다|눈코 뜰 새 없어요|눈코 뜰 쌔 업따|눈코 뜰 쌔 업써요
+se retirer d'une affaire|손을 떼다|손을 떼요|소늘 떼다|소늘 떼요
+couper les ponts (ne plus aller)|발을 끊다|발을 끊어요|바를 끈타|바를 끄너요
+plaire|마음에 들다|마음에 들어요|마으메 들다|마으메 드러요
+se concerter|머리를 맞대다|머리를 맞대요|머리를 맏때다|머리를 맏때요
+tourner le dos|등을 돌리다|등을 돌려요|등을 돌리다|등을 돌려요
+retenir son souffle (suspense)|손에 땀을 쥐다|손에 땀을 쥐어요|소네 따믈 쥐다|소네 따믈 쥐어요
+être à son goût (nourriture)|입에 맞다|입에 맞아요|이베 맏따|이베 마자요
+entendre jusqu'à saturation|귀에 못이 박히다|귀에 못이 박혀요|귀에 모시 바키다|귀에 모시 바켜요
+avoir le cœur serré|가슴이 아프다|가슴이 아파요|가스미 아프다|가스미 아파요
+être très proche (inséparable)|손발이 맞다|손발이 맞아요|손바리 맏따|손바리 마자요
+s'impatienter|발을 동동 구르다|발을 동동 굴러요|바를 동동 구르다|바를 동동 굴러요
+qui sème la politesse récolte la politesse|가는 말이 고와야 오는 말이 곱다||가는 마리 고와야 오는 마리 곱따|
+simple comme bonjour|누워서 떡 먹기||누워서 떡 먹끼|
+un jeu d'enfant|식은 죽 먹기||시근 죽 먹끼|
+fermer l'écurie après la fuite du cheval|소 잃고 외양간 고친다||소 일코 외양깐 고친다|
+les murs ont des oreilles|낮말은 새가 듣고 밤말은 쥐가 듣는다||난마른 새가 듣꼬 밤마른 쥐가 든는다|
+les petits ruisseaux font les grandes rivières|티끌 모아 태산||티끌 모아 태산|
+l'union fait la force|백지장도 맞들면 낫다||백찌짱도 맏뜰면 낟따|
+tout le monde peut se tromper|원숭이도 나무에서 떨어진다||원숭이도 나무에서 떠러진다|
+ventre affamé n'a point d'oreilles|금강산도 식후경||금강산도 시쿠경|
+pas de chance, mauvais timing|가는 날이 장날||가는 나리 장날|
+mieux vaut voir une fois qu'entendre cent fois|백문이 불여일견||뱅무니 부려일견|
+prudence est mère de sûreté|돌다리도 두들겨 보고 건너라||돌따리도 두들겨 보고 건너라|
+quand on parle du loup|호랑이도 제 말 하면 온다||호랑이도 제 말 하면 온다|
+il n'y a pas de fumée sans feu|아니 땐 굴뚝에 연기 날까||아니 땐 굴뚜게 연기 날까|
+après la pluie, le beau temps|비 온 뒤에 땅이 굳어진다||비 온 뒤에 땅이 구더진다|
+trop de cuisiniers gâtent la sauce|사공이 많으면 배가 산으로 간다||사공이 마느면 배가 사느로 간다|`,
+"Ajout":`possibilité|가능성||가능썽|
+foyer, famille|가정||가정|
+infirmier|간호사||간호사|
+salle de cours|강의실||강의실|
+rentrée (début des cours)|개강||개강|
+fin des cours (semestre)|종강||종강|
+transaction|거래||거래|
+rue ; distance|거리||거리|
+architecture|건축||건축|
+publication (post en ligne)|게시물||게시물|
+résolution (décision ferme)|결심||결씸|
+cas (situation)|경우||경우|
+tendance (penchant)|경향||경향|
+déclic, occasion (qui déclenche)|계기||계기|
+souci, préoccupation|고민||고민|
+espace|공간||공간|
+air|공기||공기|
+travaux (chantier)|공사||공사|
+point commun|공통점||공통쩜|
+passé|과거||과거|
+futur|미래||미래|
+présent (temps)|현재||현재|
+zone, secteur|구역||구역|
+nationalité|국적||국쩍|
+incitation, recommandation|권유||궈뉴|
+règlement|규정||규정|
+ombre|그림자||그림자|
+service, heures de travail|근무||근무|
+période, durée|기간||기간|
+commémoration|기념||기념|
+anniversaire (d'un événement)|기념일||기녀밀|
+record, enregistrement|기록||기록|
+base|기본||기본|
+changement d'air|기분 전환||기분 전환|
+mémoire, souvenir|기억||기억|
+mémoire (capacité)|기억력||기엉녁|
+bases, fondements|기초||기초|
+urgence|긴급||긴급|
+date (jour)|날짜||날짜|
+intérieur|내부||내부|
+extérieur|외부||외부|
+vieux jours (retraite)|노후||노후|
+agriculture (travaux des champs)|농사||농사|
+agriculture (secteur)|농업||농업|
+larme|눈물||눈물|
+groupe, organisation|단체||단체|
+être en charge, responsable|담당||담당|
+personne responsable|담당자||담당자|
+réponse (à un message)|답장||답짱|
+à la place de|대신||대신|
+études supérieures (master, doctorat)|대학원||대하권|
+concours, compétition|대회||대회|
+grâce à|덕분||덕뿐|
+outil|도구||도구|
+route|도로||도로|
+lecture|독서||독써|
+mouvement, geste|동작||동작|
+peur|두려움||두려움|
+randonnée en montagne|등산||등산|
+date limite, clôture|마감||마감|
+pareil, la même chose|마찬가지||마찬가지|
+rencontre|만남||만남|
+façon de parler, ton|말투||말투|
+couple où les deux travaillent|맞벌이||맏뻐리|
+charme|매력||매력|
+magasin, point de vente|매장||매장|
+carte de visite|명함||명함|
+réunion (entre amis), rencontre|모임||모임|
+voix|목소리||목쏘리|
+poids|무게||무게|
+SMS ; caractère (écrit)|문자||문짜|
+sourire|미소||미소|
+peuple, ethnie|민족||민족|
+sol, fond|바닥||바닥|
+réaction|반응||바능|
+développement (croissance)|발달||발딸|
+toute la nuit|밤새||밤새|
+manière, façon|방식||방식|
+direction|방향||방향|
+arrière-plan, contexte|배경||배경|
+ticket numéroté|번호표||번호표|
+insecte|벌레||벌레|
+excuse (prétexte)|변명||변명|
+satisfaction (d'un travail utile)|보람||보람|
+couloir|복도||복또|
+soi-même, la personne concernée|본인||보닌|
+service (bénévole)|봉사||봉사|
+charge, poids (fardeau)|부담||부담|
+parents (père et mère)|부모||부모|
+partie|부분||부분|
+ambiance|분위기||부뉘기|
+feu d'artifice|불꽃놀이||불꼰노리|
+secret (de réussite)|비결||비결|
+secret|비밀||비밀|
+sortie de secours|비상구||비상구|
+case vide (à remplir)|빈칸||빈칸|
+affaire, incident|사건||사껀|
+décès|사망||사망|
+objet, chose|사물||사물|
+utilisateur|사용자||사용자|
+relation ; entre|사이||사이|
+circonstances, raisons|사정||사정|
+promenade|산책||산책|
+l'autre personne, interlocuteur|상대방||상대방|
+consultation, conseil|상담||상담|
+aube|새벽||새벽|
+vie (le fait d'être vivant)|생명||생명|
+vie quotidienne|생활||생활|
+sondage|설문조사||설문조사|
+sexe (genre)|성별||성별|
+monde|세계||세계|
+le monde, la vie|세상||세상|
+revenu|소득||소득|
+nouvelles|소식||소식|
+vœu, souhait|소원||소원|
+affaires personnelles|소지품||소지품|
+vitesse|속도||속또|
+poignet|손목||손목|
+habileté, talent manuel|솜씨||솜씨|
+moyen|수단||수단|
+espérance de vie, durée de vie|수명||수명|
+frais, commission|수수료||수수료|
+ordre (séquence)|순서||순서|
+période, moment|시기||시기|
+époque|시대||시대|
+tentative|시도||시도|
+vue (acuité visuelle)|시력||시력|
+regard|시선||시선|
+aliment, denrée|식품||식품|
+nerfs|신경||신경|
+corps (physique)|신체||신체|
+intérieur (en salle)|실내||실래|
+extérieur (en plein air)|실외||시뢰|
+erreur, faute|실수||실쑤|
+commission (course pour qqn)|심부름||심부름|
+bagarre, dispute|싸움||싸움|
+nouvelles (prendre des nouvelles)|안부||안부|
+stabilité|안정||안정|
+cancer|암||암|
+plein air|야외||야외|
+quantité|양||양|
+enfance|어린 시절||어린 시절|
+langue (langage)|언어||어너|
+entreprise (prestataire)|업체||업체|
+marge, temps libre|여유||여유|
+âge (tranche d'âge)|연령||열령|
+fin d'année|연말||연말|
+jours fériés consécutifs|연휴||연휴|
+clé|열쇠||열쐬|
+dépôt bancaire|예금||예금|
+prévu, programmé|예정||예정|
+température|온도||온도|
+armoire|옷장||옫짱|
+achèvement|완성||완성|
+apparence physique|외모||외모|
+avidité, envie|욕심||욕씸|
+dépression|우울증||우울쯩|
+amitié|우정||우정|
+chance (sort)|운||운|
+destin|운명||운명|
+fin du mois|월말||월말|
+emplacement, position|위치||위치|
+école maternelle|유치원||유치원|
+bienfait, grâce|은혜||은혜|
+consommation d'alcool|음주||음주|
+conduite en état d'ivresse|음주운전||음주운전|
+communication|의사소통||의사소통|
+CV|이력서||이력써|
+au moins, plus de (seuil)|이상||이상|
+au plus, moins de (seuil)|이하||이하|
+compréhension|이해||이해|
+impression|인상||인상|
+vie (existence)|인생||인생|
+personnage, personnalité|인물||인물|
+nombre de personnes|인원||이눤|
+quotidien|일상||일쌍|
+vie de tous les jours|일상생활||일쌍생활|
+entrée (porte)|입구||입꾸|
+sortie (porte)|출구||출구|
+qualification|자격||자격|
+certificat, diplôme professionnel|자격증||자격쯩|
+enfants (descendance)|자녀||자녀|
+posture, attitude|자세||자세|
+travail (tâche, opération)|작업||자겁|
+sommeil|잠||잠|
+avenir (carrière)|장래||장내|
+lieu|장소||장소|
+personne handicapée|장애인||장애인|
+fortune, biens|재산||재산|
+amusement, intérêt|재미||재미|
+électricité|전기||전기|
+facture d'électricité|전기요금||전기요금|
+ensemble, totalité|전체||전체|
+moitié|절반||절반|
+jeune (personne)|젊은이||절므니|
+vendeur (employé de magasin)|점원||저뭔|
+bonne réponse|정답||정답|
+dévouement, soin|정성||정성|
+jardin|정원||정원|
+neveu, nièce|조카||조카|
+existence|존재||존재|
+sorte, type|종류||종뉴|
+habitant|주민||주민|
+attention, prudence|주의||주의|
+stationnement|주차||주차|
+parking|주차장||주차장|
+file d'attente ; ligne|줄||줄|
+centre|중심||중심|
+la Terre|지구||지구|
+raccourci|지름길||지름낄|
+paiement|지불||지불|
+sous-sol|지하||지하|
+grade, échelon|직급||직끕|
+orientation (avenir pro)|진로||질로|
+bagages|짐||짐|
+véhicule|차량||차량|
+référence|참고||참고|
+génie|천재||천재|
+expérience (activité vécue)|체험||체험|
+débutant|초보||초보|
+le meilleur|최고||최고|
+récemment|최근||최근|
+le mieux (faire de son mieux)|최선||최선|
+minimum|최소||최소|
+maximum|최대||최대|
+ajout|추가||추가|
+entrée et sortie (accès)|출입||추립|
+voyage d'affaires|출장||출짱|
+annulation|취소||취소|
+étage|층||층|
+compliment|칭찬||칭찬|
+appel téléphonique|통화||통화|
+particularité|특성||특썽|
+côté, camp|편||편|
+d'habitude, en temps normal|평소||평소|
+jour de semaine|평일||평일|
+expression du visage|표정||표정|
+fatigue|피로||피로|
+peau|피부||피부|
+nécessité|필요성||피료썽|
+institut privé (cours du soir)|학원||하권|
+année scolaire (niveau)|학년||항년|
+limite|한계||한계|
+paiement échelonné|할부||할부|
+total|합계||합꼐|
+billet d'avion|항공권||항공꿘|
+étranger (outre-mer)|해외||해외|
+comportement|행동||행동|
+bonheur|행복||행복|
+bonne fortune|행운||행운|
+terrain, sur place|현장||현장|
+forme|형태||형태|
+avantage, bénéfice|혜택||혜택|
+curiosité|호기심||호기심|
+parler tout seul|혼잣말||혼잔말|
+maquillage|화장||화장|
+incendie|화재||화재|
+probabilité|확률||황뉼|
+patient|환자||환자|
+activité|활동||활똥|
+dîner d'équipe|회식||회식|
+piété filiale|효도||효도|
+avis (critique client)|후기||후기|
+entraînement|훈련||훌련|
+congé, vacances|휴가||휴가|
+jour férié|휴일||휴일|
+repos|휴식||휴식|
+trace|흔적||흔적|
+espoir|희망||히망|
+congé maternité|출산휴가||출싼휴가|
+congé parental|육아휴직||유가휴직|
+lettre de démission|사표||사표|
+nouvel employé|신입사원||시닙싸원|
+supérieur (au travail)|상사||상사|
+subordonné|부하||부하|
+client (entreprise partenaire)|거래처||거래처|
+validation (d'un document)|결재||결째|
+salle de réunion|회의실||회의실|
+inscription aux cours|수강신청||수강신청|
+manuel scolaire|교과서||교과서|
+prise de notes|필기||필기|
+révision (après le cours)|복습||복씁|
+préparation (avant le cours)|예습||예습|
+partiels de mi-semestre|중간고사||중간고사|
+examens de fin de semestre|기말고사||기말고사|
+crédit universitaire|학점||학쩜|
+mémoire, thèse|논문||논문|
+pause dans les études|휴학||휴학|
+reprise des études|복학||보칵|
+étudiant en échange|교환학생||교환학쌩|
+travail de groupe|조별과제||조별과제|
+entretenir, cultiver|가꾸다|가꿔요|가꾸다|가꿔요
+cacher ; être difficile (nourriture)|가리다|가려요|가리다|가려요
+indiquer, montrer du doigt|가리키다|가리켜요|가리키다|가리켜요
+s'inscrire, adhérer|가입하다|가입해요|가이파다|가이패요
+fermer (les yeux) ; laver (cheveux)|감다|감아요|감따|가마요
+dissimuler|감추다|감춰요|감추다|감춰요
+changer (de transport)|갈아타다|갈아타요|가라타다|가라타요
+récolter, obtenir (résultat)|거두다|거둬요|거두다|거둬요
+traverser|건너다|건너요|건너다|건너요
+prendre (du temps) ; attraper (maladie)|걸리다|걸려요|걸리다|걸려요
+se décider fermement|결심하다|결심해요|결씸하다|결씸해요
+payer, calculer|계산하다|계산해요|계산하다|계산해요
+en baver, peiner|고생하다|고생해요|고생하다|고생해요
+chercher, trouver ; sauver|구하다|구해요|구하다|구해요
+sauter un repas|굶다|굶어요|굼따|굴머요
+arrêter, démissionner|그만두다|그만둬요|그만두다|그만둬요
+élever (animal), faire pousser|기르다|길러요|기르다|길러요
+pencher ; prêter (attention)|기울이다|기울여요|기우리다|기우려요
+couper, éplucher ; marchander|깎다|깎아요|깍따|까까요
+rêver (꿈을 꾸다)|꾸다|꿔요|꾸다|꿔요
+décorer|꾸미다|꾸며요|꾸미다|꾸며요
+couper ; arrêter (cigarette)|끊다|끊어요|끈타|끄너요
+porter (lunettes, bague)|끼다|껴요|끼다|껴요
+se produire, survenir|나다|나요|나다|나요
+guérir ; être meilleur|낫다|나아요|낟따|나아요
+descendre ; tomber (pluie)|내리다|내려요|내리다|내려요
+sentir (une odeur)|냄새가 나다|냄새가 나요|냄새가 나다|냄새가 나요
+dépasser|넘다|넘어요|넘따|너머요
+tourner (page) ; dépasser|넘기다|넘겨요|넘기다|넘겨요
+fondre|녹다|녹아요|녹따|노가요
+se moquer de|놀리다|놀려요|놀리다|놀려요
+élever, augmenter|높이다|높여요|노피다|노펴요
+ressentir|느끼다|느껴요|느끼다|느껴요
+retarder|늦추다|늦춰요|늗추다|늗춰요
+aller et revenir|다녀오다|다녀와요|다녀오다|다녀와요
+traiter, manier|다루다|다뤄요|다루다|다뤄요
+devenir différent|달라지다|달라져요|달라지다|달라저요
+ressembler à|닮다|닮아요|담따|달마요
+traiter (qqn) ; concerner|대하다|대해요|대하다|대해요
+ajouter|더하다|더해요|더하다|더해요
+couvrir|덮다|덮어요|덥따|더퍼요
+arriver|도착하다|도착해요|도차카다|도차캐요
+s'occuper de, garder|돌보다|돌봐요|돌보다|돌봐요
+offrir (honorifique)|드리다|드려요|드리다|드려요
+coûter (argent) ; tenir|들다|들어요|들다|드러요
+se faire prendre|들키다|들켜요|들키다|들켜요
+imiter, répéter après|따라하다|따라해요|따라하다|따라해요
+faire du bruit, bavarder|떠들다|떠들어요|떠들다|떠드러요
+trembler|떨다|떨어요|떨다|떠러요
+ouvrir (les yeux) ; se lever (soleil)|뜨다|떠요|뜨다|떠요
+terminer|마치다|마쳐요|마치다|마처요
+bloquer, empêcher|막다|막아요|막따|마가요
+être bouché (route)|막히다|막혀요|마키다|마켜요
+sécher ; empêcher (une dispute)|말리다|말려요|말리다|말려요
+ajuster ; deviner juste|맞추다|맞춰요|맏추다|맏춰요
+accueillir|맞이하다|맞이해요|마지하다|마지해요
+gâcher|망치다|망쳐요|망치다|망처요
+nouer (une relation)|맺다|맺어요|맫따|매저요
+s'arrêter|멈추다|멈춰요|멈추다|멈춰요
+accompagner (honorifique)|모시다|모셔요|모시다|모셔요
+attacher|묶다|묶어요|묵따|무꺼요
+demander (poser une question)|묻다|물어요|묻따|무러요
+souhaiter|바라다|바라요|바라다|바라요
+appliquer (crème)|바르다|발라요|바르다|발라요
+tomber sous le charme|반하다|반해요|반하다|반해요
+accepter (une idée)|받아들이다|받아들여요|바다드리다|바다드려요
+découvrir|발견하다|발견해요|발견하다|발견해요
+livrer|배달하다|배달해요|배달하다|배달해요
+gagner (de l'argent)|벌다|벌어요|벌다|버러요
+enlever (vêtement)|벗다|벗어요|벋따|버서요
+changer (se transformer)|변하다|변해요|변하다|변해요
+conserver, garder|보관하다|보관해요|보관하다|보관해요
+appeler ; chanter|부르다|불러요|부르다|불러요
+envoyer (colis)|부치다|부쳐요|부치다|부처요
+souffler|불다|불어요|불다|부러요
+comparer|비교하다|비교해요|비교하다|비교해요
+être vide|비다|비어요|비다|비어요
+tomber dans ; maigrir|빠지다|빠져요|빠지다|빠저요
+enlever, retirer|빼다|빼요|빼다|빼요
+répandre, vaporiser|뿌리다|뿌려요|뿌리다|뿌려요
+sortir avec, se lier d'amitié|사귀다|사귀어요|사귀다|사귀어요
+sauver, faire revivre|살리다|살려요|살리다|살려요
+examiner, observer|살펴보다|살펴봐요|살펴보다|살펴봐요
+imaginer|상상하다|상상해요|상상하다|상상해요
+se rappeler, venir à l'esprit|생각나다|생각나요|생강나다|생강나요
+installer|설치하다|설치해요|설치하다|설치해요
+arrêter (véhicule) ; établir (plan)|세우다|세워요|세우다|세워요
+présenter (qqn)|소개하다|소개해요|소개하다|소개해요
+se faire avoir|속다|속아요|속따|소가요
+faire faire ; commander|시키다|시켜요|시키다|시켜요
+refroidir|식다|식어요|식따|시거요
+se soucier de|신경 쓰다|신경 써요|신경 쓰다|신경 써요
+planter|심다|심어요|심따|시머요
+se disputer, se battre|싸우다|싸워요|싸우다|싸워요
+renverser (liquide)|쏟다|쏟아요|쏟따|쏘다요
+s'effondrer|쓰러지다|쓰러져요|쓰러지다|쓰러저요
+économiser ; chérir|아끼다|아껴요|아끼다|아껴요
+se renseigner ; reconnaître|알아보다|알아봐요|아라보다|아라봐요
+être malade (souffrir de)|앓다|앓아요|알타|아라요
+geler|얼다|얼어요|얼다|어러요
+considérer (comme)|여기다|여겨요|여기다|여겨요
+reporter ; jouer (un rôle)|연기하다|연기해요|연기하다|연기해요
+s'ouvrir ; avoir lieu|열리다|열려요|열리다|열려요
+réserver|예약하다|예약해요|예야카다|예야캐요
+monter (prix, montagne)|오르다|올라요|오르다|올라요
+lever, augmenter ; publier|올리다|올려요|올리다|올려요
+apprendre par cœur|외우다|외워요|외우다|외워요
+sonner ; faire pleurer|울리다|울려요|울리다|울려요
+bouger|움직이다|움직여요|움지기다|움지겨요
+être drôle ; faire rire|웃기다|웃겨요|욷끼다|욷껴요
+vouloir|원하다|원해요|원하다|원해요
+diriger, mener|이끌다|이끌어요|이끌다|이끄러요
+déménager|이사하다|이사해요|이사하다|이사해요
+comprendre|이해하다|이해해요|이해하다|이해해요
+être cuit ; mûrir|익다|익어요|익따|이거요
+maîtriser (apprendre) ; cuire|익히다|익혀요|이키다|이켜요
+se lever ; se produire|일어나다|일어나요|이러나다|이러나요
+grandir|자라다|자라요|자라다|자라요
+s'endormir|잠들다|잠들어요|잠들다|잠드러요
+être attrapé|잡히다|잡혀요|자피다|자펴요
+commettre (une erreur)|저지르다|저질러요|저지르다|저질러요
+noter, écrire|적다|적어요|적따|저거요
+supplier, insister|조르다|졸라요|조르다|졸라요
+somnoler|졸다|졸아요|졸다|조라요
+obtenir son diplôme|졸업하다|졸업해요|조러파다|조러패요
+échanger (donner et recevoir)|주고받다|주고받아요|주고받따|주고바다요
+mourir|죽다|죽어요|죽따|주거요
+faire la queue|줄을 서다|줄을 서요|주를 서다|주를 서요
+profiter, apprécier|즐기다|즐겨요|즐기다|즐겨요
+passer (du temps), vivre|지내다|지내요|지내다|지내요
+effacer|지우다|지워요|지우다|지워요
+construire ; préparer (riz)|짓다|지어요|짇따|지어요
+poursuivre, chasser|쫓다|쫓아요|쫃따|쪼차요
+grossir ; cuire à la vapeur|찌다|쪄요|찌다|쩌요
+prendre (une photo)|찍다|찍어요|찍따|찌거요
+participer (à une compétition)|참가하다|참가해요|참가하다|참가해요
+aller voir (qqn)|찾아가다|찾아가요|차자가다|차자가요
+ranger, débarrasser|치우다|치워요|치우다|치워요
+élever, faire grandir|키우다|키워요|키우다|키워요
+monter (véhicule) ; brûler|타다|타요|타다|타요
+brûler ; faire monter|태우다|태워요|태우다|태워요
+secouer (la poussière)|털다|털어요|털다|터러요
+passer par ; se comprendre|통하다|통해요|통하다|통해요
+rebondir, éclabousser|튀다|튀어요|튀다|튀어요
+être faux, se tromper|틀리다|틀려요|틀리다|틀려요
+se vendre|팔리다|팔려요|팔리다|팔려요
+déplier, ouvrir|펴다|펴요|펴다|펴요
+résoudre ; dénouer|풀다|풀어요|풀다|푸러요
+éviter|피하다|피해요|피하다|피해요
+réussir, venir à bout|해내다|해내요|해내다|해내요
+se diriger vers|향하다|향해요|향하다|향해요
+se séparer, rompre|헤어지다|헤어져요|헤어지다|헤어저요
+voler (dérober)|훔치다|훔쳐요|훔치다|훔처요
+prendre courage|힘내다|힘내요|힘내다|힘내요
+s'appuyer contre|기대다|기대요|기대다|기대요
+se souvenir (revenir en mémoire)|기억나다|기억나요|기엉나다|기엉나요
+réveiller (qqn)|깨우다|깨워요|깨우다|깨워요
+casser (branche) ; plier|꺾다|꺾어요|꺽따|꺼꺼요
+planter, insérer|꽂다|꽂아요|꼳따|꼬자요
+finir (qqch)|끝내다|끝내요|끈내다|끈내요
+se présenter, intervenir|나서다|나서요|나서다|나서요
+voler (dans les airs)|날다|날아요|날다|나라요
+donner naissance|낳다|낳아요|나타|나아요
+payer ; sortir (produire)|내다|내요|내다|내요
+augmenter (s'accroître)|늘어나다|늘어나요|느러나다|느러나요
+diminuer (se réduire)|줄어들다|줄어들어요|주러들다|주러드러요
+s'approcher|다가오다|다가와요|다가오다|다가와요
+courir|달리다|달려요|달리다|달려요
+toucher, atteindre|닿다|닿아요|다타|다아요
+emmener (qqn)|데려가다|데려가요|데려가다|데려가요
+s'enfuir|도망가다|도망가요|도망가다|도망가요
+se balader, circuler|돌아다니다|돌아다녀요|도라다니다|도라다녀요
+retrouver, récupérer|되찾다|되찾아요|되찯따|되차자요
+fouiller|뒤지다|뒤져요|뒤지다|뒤저요
+écouter (exaucer une demande)|들어주다|들어줘요|드러주다|드러줘요
+venir à l'esprit ; se lever|떠오르다|떠올라요|떠오르다|떠올라요
+croiser (par hasard)|마주치다|마주쳐요|마주치다|마주처요
+être juste, correct|맞다|맞아요|맏따|마자요
+deviner juste|맞히다|맞혀요|마치다|마처요
+raccompagner|바래다주다|바래다줘요|바래다주다|바래다줘요
+marcher sur|밟다|밟아요|밥따|발바요
+raccompagner (dire au revoir)|배웅하다|배웅해요|배웅하다|배웅해요
+couper (entailler)|베다|베요|베다|베요
+s'écarter|비키다|비켜요|비키다|비켜요
+s'excuser|사과하다|사과해요|사과하다|사과해요
+fuir (eau, gaz)|새다|새요|새다|새요
+crier|소리치다|소리쳐요|소리치다|소리처요
+frôler|스치다|스쳐요|스치다|스처요
+faner|시들다|시들어요|시들다|시드러요
+mettre (chaussures)|신다|신어요|신따|시너요
+caresser|쓰다듬다|쓰다듬어요|쓰다듬따|쓰다드머요
+serrer dans ses bras|안다|안아요|안따|아나요
+comprendre (ce qu'on entend)|알아듣다|알아들어요|아라듣따|아라드러요
+remarquer, se rendre compte|알아차리다|알아차려요|아라차리다|아라차려요
+avoir devant soi (échéance)|앞두다|앞둬요|압뚜다|압뚸요
+s'entraîner|연습하다|연습해요|연스파다|연스패요
+mal comprendre|오해하다|오해해요|오해하다|오해해요
+discuter, consulter|의논하다|의논해요|의논하다|의논해요
+se poursuivre, s'enchaîner|이어지다|이어져요|이어지다|이어저요
+relier|잇다|이어요|읻따|이어요
+être coupé ; être viré|잘리다|잘려요|잘리다|잘려요
+être fermé à clé|잠기다|잠겨요|잠기다|잠겨요
+être mouillé|젖다|젖어요|젇따|저저요
+faire attention|조심하다|조심해요|조심하다|조심해요
+dormir (honorifique)|주무시다|주무세요|주무시다|주무세요
+crier (소리를 지르다)|지르다|질러요|지르다|질러요
+se calmer|진정하다|진정해요|진정하다|진정해요
+déchirer|찢다|찢어요|찓따|찌저요
+avoir une indigestion|체하다|체해요|체하다|체해요
+recommander|추천하다|추천해요|추천하다|추천해요
+être ivre|취하다|취해요|취하다|취해요
+frapper ; jouer (instrument)|치다|쳐요|치다|처요
+peindre|칠하다|칠해요|칠하다|칠해요
+se confier|털어놓다|털어놓아요|터러노타|터러노아요
+se répandre|퍼지다|퍼져요|퍼지다|퍼저요
+déployer, étaler|펼치다|펼쳐요|펼치다|펼처요
+être résolu ; se détendre|풀리다|풀려요|풀리다|풀려요
+errer, se perdre|헤매다|헤매요|헤매다|헤매요
+se mettre en colère|화내다|화내요|화내다|화내요
+verser (larmes) ; renverser|흘리다|흘려요|흘리다|흘려요
+se disperser|흩어지다|흩어져요|흐터지다|흐터저요
+pauvre|가난하다|가난해요|가난하다|가난해요
+riche, aisé|부유하다|부유해요|부유하다|부유해요
+plein, rempli|가득하다|가득해요|가드카다|가드캐요
+ardent (souhait)|간절하다|간절해요|간절하다|간절해요
+fort|강하다|강해요|강하다|강해요
+faible|약하다|약해요|야카다|야캐요
+rugueux ; brutal|거칠다|거칠어요|거칠다|거치러요
+silencieux, paisible|고요하다|고요해요|고요하다|고요해요
+embarrassant, difficile|곤란하다|곤란해요|골란하다|골란해요
+précieux, rare|귀하다|귀해요|귀하다|귀해요
+difficile, exigeant|까다롭다|까다로워요|까다롭따|까다로워요
+net, soigné|깔끔하다|깔끔해요|깔끔하다|깔끔해요
+constant, régulier|꾸준하다|꾸준해요|꾸준하다|꾸준해요
+horrible|끔찍하다|끔찍해요|끔찌카다|끔찌캐요
+familier (déjà vu)|낯익다|낯익어요|난닉따|난니거요
+indulgent, généreux|너그럽다|너그러워요|너그럽따|너그러워요
+svelte|늘씬하다|늘씬해요|늘씬하다|늘씬해요
+solide, ferme|단단하다|단단해요|단단하다|단단해요
+assuré, digne|당당하다|당당해요|당당하다|당당해요
+formidable, incroyable|대단하다|대단해요|대단하다|대단해요
+fort (alcool) ; dur (personne)|독하다|독해요|도카다|도캐요
+identique (écrit)|동일하다|동일해요|동일하다|동일해요
+rassurant ; rassasié|든든하다|든든해요|든든하다|든든해요
+chaud, tiède|따뜻하다|따뜻해요|따뜨타다|따뜨태요
+ennuyeux, morne|따분하다|따분해요|따분하다|따분해요
+intelligent|똑똑하다|똑똑해요|똑또카다|똑또캐요
+gros (corpulent)|뚱뚱하다|뚱뚱해요|뚱뚱하다|뚱뚱해요
+maigre ; sec|마르다|말라요|마르다|말라요
+désemparé|막막하다|막막해요|망마카다|망마캐요
+classe, super|멋지다|멋져요|먿찌다|먿쩌요
+enjoué, gai|명랑하다|명랑해요|명낭하다|명낭해요
+effrayant|무섭다|무서워요|무섭따|무서워요
+sain et sauf|무사하다|무사해요|무사하다|무사해요
+glissant|미끄럽다|미끄러워요|미끄럽따|미끄러워요
+souhaitable|바람직하다|바람직해요|바람지카다|바람지캐요
+content (de voir qqn)|반갑다|반가워요|반갑따|반가워요
+pauvre, pitoyable|불쌍하다|불쌍해요|불쌍하다|불쌍해요
+anxieux|불안하다|불안해요|부란하다|부란해요
+évident, prévisible|뻔하다|뻔해요|뻔하다|뻔해요
+fier, satisfait|뿌듯하다|뿌듯해요|뿌드타다|뿌드태요
+féroce|사납다|사나워요|사납따|사나워요
+aimable, doux|상냥하다|상냥해요|상냥하다|상냥해요
+maladroit, pas habitué|서투르다|서툴러요|서투르다|서툴러요
+délicat, minutieux|섬세하다|섬세해요|섬세하다|섬세해요
+précieux, cher (à qqn)|소중하다|소중해요|소중하다|소중해요
+timide (réservé)|수줍다|수줍어요|수줍따|수주버요
+pur|순수하다|순수해요|순수하다|순수해요
+frais, rafraîchissant|시원하다|시원해요|시원하다|시원해요
+étonnant, fascinant|신기하다|신기해요|신기하다|신기해요
+frais (aliment)|신선하다|신선해요|신선하다|신선해요
+sévère, excessif|심하다|심해요|심하다|심해요
+dommage (gâché)|아깝다|아까워요|아깝따|아까워요
+regrettable (dommage)|아쉽다|아쉬워요|아쉽따|아쉬워요
+navrant, désolant|안타깝다|안타까워요|안타깝따|안타까워요
+économe|알뜰하다|알뜰해요|알뜰하다|알뜰해요
+ambigu, flou|애매하다|애매해요|애매하다|애매해요
+sage, posé|얌전하다|얌전해요|얌전하다|얌전해요
+strict|엄격하다|엄격해요|엄껴카다|엄껴캐요
+farfelu, inattendu|엉뚱하다|엉뚱해요|엉뚱하다|엉뚱해요
+détendu, à l'aise|여유롭다|여유로워요|여유롭따|여유로워요
+malin, intelligent|영리하다|영리해요|영니하다|영니해요
+juste, correct (moral)|옳다|옳아요|올타|오라요
+parfait|완벽하다|완벽해요|완벼카다|완벼캐요
+excellent (performant)|우수하다|우수해요|우수하다|우수해요
+drôle, ridicule|우습다|우스워요|우습따|우스워요
+grand, illustre|위대하다|위대해요|위대하다|위대해요
+courant, fluide (langue)|유창하다|유창해요|유창하다|유창해요
+bizarre, étrange|이상하다|이상해요|이상하다|이상해요
+naturel|자연스럽다|자연스러워요|자연스럽따|자연스러워요
+libre|자유롭다|자유로워요|자유롭따|자유로워요
+bon marché|저렴하다|저렴해요|저렴하다|저렴해요
+exact, précis|정확하다|정확해요|정화카다|정화캐요
+prudent|조심스럽다|조심스러워요|조심스럽따|조심스러워요
+sale, en désordre|지저분하다|지저분해요|지저분하다|지저분해요
+sérieux (grave)|진지하다|진지해요|진지하다|진지해요
+rigoureux, minutieux|철저하다|철저해요|철쩌하다|철쩌해요
+ringard|촌스럽다|촌스러워요|촌쓰럽따|촌쓰러워요
+proche (ami)|친하다|친해요|친하다|친해요
+qui garde son sang-froid|침착하다|침착해요|침차카다|침차캐요
+robuste|튼튼하다|튼튼해요|튼튼하다|튼튼해요
+paisible|평화롭다|평화로워요|평화롭따|평화로워요
+bleu, verdoyant|푸르다|푸르러요|푸르다|푸르러요
+lamentable|한심하다|한심해요|한심하다|한심해요
+somptueux, voyant|화려하다|화려해요|화려하다|화려해요
+certain, sûr|확실하다|확실해요|확씰하다|확씰해요
+plein d'entrain|활기차다|활기차요|활기차다|활기차요
+courant, commun|흔하다|흔해요|흔하다|흔해요
+rare|희귀하다|희귀해요|히귀하다|히귀해요
+qui gratte|가렵다|가려워요|가렵따|가려워요
+qui chatouille|간지럽다|간지러워요|간지럽따|간지러워요
+pénible, tourmenté|괴롭다|괴로워요|괴롭따|괴로워요
+mince|날씬하다|날씬해요|날씬하다|날씬해요
+tranquille, sans se presser|느긋하다|느긋해요|느그타다|느그태요
+lent, peu habile|둔하다|둔해요|둔하다|둔해요
+avoir soif|목마르다|목말라요|몽마르다|몽말라요
+envieux (envier)|부럽다|부러워요|부럽따|부러워요
+revigorant, frais|상쾌하다|상쾌해요|상쾌하다|상쾌해요
+chagriné, peiné|서럽다|서러워요|서럽따|서러워요
+mélancolique, solitaire|쓸쓸하다|쓸쓸해요|쓸쓸하다|쓸쓸해요
+stupide|어리석다|어리석어요|어리석따|어리서거요
+agaçant (détestable)|얄밉다|얄미워요|얄밉따|얄미워요
+énorme|엄청나다|엄청나요|엄청나다|엄청나요
+palpitant|짜릿하다|짜릿해요|짜리타다|짜리태요
+nerveux, impatient|초조하다|초조해요|초조하다|초조해요
+vide (sentiment de manque)|허전하다|허전해요|허전하다|허전해요
+content, satisfait|흐뭇하다|흐뭇해요|흐무타다|흐무태요
+s'entendre bien|사이좋다|사이좋아요|사이조타|사이조아요
+plein (adverbe)|가득||가득|
+tranquillement, sans bouger|가만히||가만히|
+de justesse|간신히||간신히|
+à peine, tout juste|겨우||겨우|
+de tout, uniformément|골고루||골고루|
+pour rien, sans raison|괜히||괜히|
+juste comme ça|그냥||그냥|
+pendant ce temps|그동안||그동안|
+assez (arrête)|그만||그만|
+en un rien de temps|금세||금세|
+(oublier) complètement|깜빡||깜빡|
+chaque jour|날마다||날마다|
+tellement|너무나||너무나|
+en gros, vite fait|대충||대충|
+ne… plus|더 이상||더 이상|
+en cours de route|도중에||도중에|
+vraiment (oral)|되게||되게|
+tout droit, correctement|똑바로||똑빠로|
+n'importe comment, violemment|마구||마구|
+à chaque fois|매번||매번|
+pour une fois (rare)|모처럼||모처럼|
+sans condition, à tout prix|무조건||무조건|
+soudain (une pensée)|문득||문득|
+bien sûr|물론||물론|
+(pas) encore eu le temps de|미처||미처|
+juste, directement|바로||바로|
+inversement|반대로||반대로|
+clairement|분명히||분명히|
+relativement|비교적||비교적|
+légèrement|살짝||살짝|
+nouvellement, à nouveau|새로||새로|
+pas possible que…|설마||설마|
+franchement|솔직히||솔찌키|
+par soi-même|스스로||스스로|
+discrètement|슬쩍||슬쩍|
+en réalité|실제로||실쩨로|
+tout à l'heure (passé)|아까||아까|
+à l'avenir|앞으로||아프로|
+un peu|약간||약깐|
+sans s'en rendre compte|어느새||어느새|
+de force|억지로||억찌로|
+un jour (futur)|언젠가||언젠가|
+vite|얼른||얼른|
+énormément (oral)|엄청||엄청|
+ici et là|여기저기||여기저기|
+longtemps|오래||오래|
+après longtemps|오랜만에||오랜마네|
+entièrement|온통||온통|
+complètement|완전히||완전히|
+je ne sais pourquoi|왠지||왠지|
+d'abord, avant tout|우선||우선|
+à l'origine, normalement|원래||월래|
+étonnamment|의외로||의외로|
+une fois que, pour l'instant|일단||일딴|
+sans arrêt, encore et encore|자꾸||자꾸|
+un instant|잠깐||잠깐|
+un moment|잠시||잠시|
+au moins|적어도||저거도|
+tout|전부||전부|
+avec soin|정성껏||정성껃|
+s'il te plaît (supplier)|제발||제발|
+de temps en temps|종종||종종|
+immédiatement|즉시||즉씨|
+vraiment (oral)|진짜||진짜|
+à tour de rôle|차례로||차례로|
+peu à peu|차츰||차츰|
+pour la première fois|처음으로||처으므로|
+rigoureusement|철저히||철쩌히|
+dans les moments libres|틈틈이||틈트미|
+profondément (dormir)|푹||푹|
+tellement que|하도||하도|
+comme par malchance|하필||하필|
+en une seule fois|한꺼번에||한꺼버네|
+pendant un moment|한동안||한동안|
+un bon moment, longtemps|한참||한참|
+ou bien|혹은||호근|
+couramment|흔히||흔히|
+de toutes ses forces|힘껏||힘껃|
+de toute façon ; il semble que|아무래도||아무래도|
+de toute façon (quoi qu'il arrive)|어차피||어차피|
+au moins (malgré tout)|그나마||그나마|
+à la place|대신에||대시네|
+parce que|왜냐하면||왜냐하면|
+sur ce, alors|그러자||그러자|
+dans ce cas|그렇다면||그러타면|
+et puis (en faisant ça)|그러다가||그러다가|
+quand même|그래도||그래도|
+en conséquence|결과적으로||결과저그로|
+enfin (pour finir)|마지막으로||마지마그로|
+infection|감염||가몀|
+maladie infectieuse|감염병||가몀뼝|
+organisation (d'un événement)|개최||개최|
+résidence (fait d'habiter)|거주||거주|
+cérémonie de mariage|결혼식||결혼식|
+avertissement|경고||경고|
+frais ; gardiennage|경비||경비|
+classe sociale|계층||계층|
+public (domaine)|공공||공공|
+offre, approvisionnement|공급||공급|
+demande (économie)|수요||수요|
+officiel ; formule|공식||공식|
+usine|공장||공장|
+pollution, nuisance|공해||공해|
+surconsommation|과소비||과소비|
+science|과학||과학|
+scientifique|과학자||과학짜|
+charges (d'immeuble)|관리비||괄리비|
+enseignant|교사||교사|
+leçon (morale)|교훈||교훈|
+achat (acquisition)|구입||구입|
+national (intérieur du pays)|국내||궁내|
+international|국제||국쩨|
+autorité|권위||궈뉘|
+régulier|규칙적||규칙쩍|
+muscle|근육||그뉵|
+salaire (paie)|급여||그벼|
+organisme|기관||기관|
+souvenir (objet)|기념품||기념품|
+technicien|기술자||기술짜|
+entrepreneur|기업가||기업까|
+hommes et femmes|남녀||남녀|
+égalité hommes-femmes|남녀평등||남녀평등|
+paiement (impôts, factures)|납부||납뿌|
+sans-abri|노숙자||노숙짜|
+dissertation|논술||논술|
+produits agricoles|농산물||농산물|
+cerveau|뇌||뇌|
+multiculturel|다문화||다문화|
+famille multiculturelle|다문화가정||다문화가정|
+tabac, cigarette|담배||담배|
+atmosphère ; attente|대기||대기|
+pollution de l'air|대기오염||대기오염|
+grande quantité|대량||대량|
+grand public, masses|대중||대중|
+représentant|대표||대표|
+morale|도덕||도덕|
+aide|도움||도움|
+accord, consentement|동의||동의|
+grade, niveau|등급||등급|
+marketing|마케팅||마케팅|
+superficie|면적||면적|
+fait d'assister (à un fait)|목격||목껵|
+témoin (oculaire)|목격자||목껵짜|
+gratuit|무료||무료|
+payant|유료||유료|
+civilisation|문명||문명|
+matière|물질||물찔|
+médias|미디어||미디어|
+démocratie|민주주의||민주주의|
+animal de compagnie|반려동물||발려동물|
+survenue, apparition|발생||발쌩|
+coupable, criminel|범인||버민|
+tribunal|법원||버붠|
+avocat|변호사||변호사|
+prise (d'un médicament)|복용||보굥|
+siège social|본사||본사|
+activité bénévole|봉사활동||봉사활똥|
+immobilier|부동산||부동산|
+domaine|분야||부냐|
+plainte, se plaindre|불평||불평|
+inégalité|불평등||불평등|
+obésité|비만||비만|
+façon de penser|사고방식||사고방식|
+cours privés|사교육||사교육|
+escroquerie|사기||사기|
+taux de mortalité|사망률||사망뉼|
+affaires (business)|사업||사업|
+quantité consommée|사용량||사용냥|
+social|사회적||사회적|
+forêt (espaces forestiers)|산림||살림|
+hausse|상승||상승|
+baisse|하락||하락|
+commerce (secteur)|상업||상업|
+être vivant|생명체||생명체|
+survie|생존||생존|
+gens ordinaires|서민||서민|
+équipement|설비||설비|
+croissance|성장||성장|
+mondialisation|세계화||세계화|
+minorité|소수||소수|
+majorité|다수||다수|
+sommeil (scientifique)|수면||수면|
+acquisition (apprentissage)|습득||습뜩|
+système|시스템||시스템|
+vivres, nourriture|식량||싱냥|
+habitudes alimentaires|식습관||식씁꽌|
+nouvelle technologie|신기술||신기술|
+crédit, confiance|신용||시뇽|
+carte de crédit|신용카드||시뇽카드|
+mise en pratique|실천||실천|
+examen (par un jury)|심사||심사|
+pression|압력||암녁|
+animal sauvage|야생동물||야생동물|
+personne vulnérable|약자||약짜|
+polarisation|양극화||양그콰|
+mention|언급||언급|
+secteur (industrie)|업계||업꼐|
+femme (sexe féminin)|여성||여성|
+homme (sexe masculin)|남성||남성|
+historique|역사적||역싸적|
+chercheur|연구원||연구원|
+tranche d'âge|연령대||열령대|
+nutriment|영양소||영양소|
+budget|예산||예산|
+diplomatie|외교||외교|
+terme (technique)|용어||용어|
+univers, espace|우주||우주|
+quantité d'exercice|운동량||운동냥|
+énergie nucléaire|원자력||원자력|
+hygiène|위생||위생|
+menace|위협||위협|
+gène|유전자||유전자|
+déchets alimentaires|음식물 쓰레기||음싱물 쓰레기|
+soins médicaux|의료||의료|
+médecine (science)|의학||의학|
+immigration|이민||이민|
+humanité|인류||일류|
+salaire (rémunération)|임금||임금|
+capital|자본||자본|
+catastrophe naturelle|자연재해||자연재해|
+effet, action|작용||자굥|
+obstacle ; handicap|장애||장애|
+catastrophe|재난||재난|
+procès|재판||재판|
+droits d'auteur|저작권||저작꿘|
+aptitude (vocation)|적성||적썽|
+voiture électrique|전기차||전기차|
+épidémie|전염병||저념뼝|
+guerre|전쟁||전쟁|
+paix|평화||평화|
+part de marché|점유율||저뮤율|
+production (fabrication)|제작||제작|
+organisation (structure)|조직||조직|
+religion|종교||종교|
+actions (bourse)|주식||주식|
+importance|중요성||중요썽|
+intelligence (capacité)|지능||지능|
+subvention|지원금||지원금|
+statut, rang|지위||지위|
+dépenses|지출||지출|
+diagnostic|진단||진단|
+qualité (degré)|질||질|
+dimension, niveau|차원||차원|
+participant|참가자||참가자|
+création (créer du neuf)|창조||창조|
+recrutement|채용||채용|
+jeune adulte|청년||청년|
+dépassement|초과||초과|
+naissance|출생||출쌩|
+taux de natalité|출생률||출쌩뉼|
+choc|충격||충격|
+goût, préférence|취향||취향|
+sécurité publique|치안||치안|
+naissance, avènement|탄생||탄생|
+soleil|태양||태양|
+terrain (terre)|토지||토지|
+télécommunications|통신||통신|
+brevet|특허||트커|
+verdict|판결||판결|
+supérette|편의점||펴니점|
+toute la vie|평생||평생|
+déchets (industriels)|폐기물||폐기물|
+violence|폭력||퐁녁|
+pluie torrentielle|폭우||포구|
+canicule|폭염||포겸|
+article (catégorie de produit)|품목||품목|
+niveau d'études|학력||항녁|
+prestige du diplôme|학벌||학뻘|
+vague coréenne (hallyu)|한류||할류|
+protestation|항의||항의|
+dissipation (du stress)|해소||해소|
+cœur du sujet, essentiel|핵심||핵씸|
+administration|행정||행정|
+tolérance, autorisation|허용||허용|
+association|협회||혀푀|
+combustibles fossiles|화석연료||화성녈료|
+taux de change|환율||화뉼|
+dynamisation|활성화||활썽화|
+efficace (qui a de l'effet)|효과적||효과적|
+tabagisme|흡연||흐변|
+arrêter de fumer, non-fumeur|금연||그면|
+poitrine|가슴||가슴|
+épaule|어깨||어깨|
+taille, bas du dos|허리||허리|
+genou|무릎||무릅|
+cheville|발목||발목|
+doigt|손가락||손까락|
+sang|피||피|
+os|뼈||뼈|
+cœur (organe)|심장||심장|
+sourcil|눈썹||눈썹|
+front|이마||이마|
+menton|턱||턱|
+tension artérielle|혈압||혀랍|
+sueur|땀||땀|
+mal des transports|멀미||멀미|
+insomnie|불면증||불면쯩|
+intoxication alimentaire|식중독||식쭝독|
+brûlure|화상||화상|
+fracture|골절||골쩔|
+antidouleur|진통제||진통제|
+médicament digestif|소화제||소화제|
+pansement|반창고||반창고|
+bandage|붕대||붕대|
+urgences (hôpital)|응급실||응급씰|
+ambulance|구급차||구급차|
+bureau de gestion (immeuble)|관리실||괄리실|
+chauffage|난방||난방|
+climatisation|냉방||냉방|
+maison individuelle|단독주택||단독쭈택|
+eau courante ; capitale|수도||수도|
+sac poubelle|쓰레기봉투||쓰레기봉투|
+salle de bain|욕실||욕씰|
+couverture (de lit)|이불||이불|
+oreiller|베개||베개|
+lampe|전등||전등|
+prise électrique|콘센트||콘센트|
+plafond|천장||천장|
+mur|벽||벽|
+escalier|계단||계단|
+entrée (vestibule)|현관||현관|
+entrepôt, réserve|창고||창고|
+cour (de maison)|마당||마당|
+toit-terrasse|옥상||옥쌍|
+coupure de courant|정전||정전|
+coupure d'eau|단수||단수|
+sauce soja|간장||간장|
+pâte de piment|고추장||고추장|
+pâte de soja|된장||된장|
+huile de sésame|참기름||참기름|
+vinaigre|식초||식초|
+farine|밀가루||밀까루|
+riz (cru)|쌀||쌀|
+pâte (à pétrir)|반죽||반죽|
+rupture de stock|품절||품절|
+nouveauté (produit)|신상품||신상품|
+d'occasion|중고||중고|
+prix fixe|정가||정까|
+caisse (comptoir)|계산대||계산때|
+panier à courses|장바구니||장빠구니|
+dégustation|시식||시식|
+date de péremption|유통기한||유통기한|
+pays d'origine|원산지||원산지|
+papier d'emballage|포장지||포장지|
+permis de conduire|운전면허||운전면허|
+feu de circulation|신호등||신호등|
+passage piéton|횡단보도||횡단보도|
+carrefour|사거리||사거리|
+autoroute|고속도로||고속또로|
+station-service|주유소||주유소|
+excès de vitesse|과속||과속|
+ceinture de sécurité|안전벨트||안전벨트|
+dernier bus, dernier train|막차||막차|
+premier bus, premier train|첫차||첟차|
+ligne (de bus, métro)|노선||노선|
+aller-retour|왕복||왕복|
+aller simple|편도||편도|
+trajet domicile-travail|출퇴근||출퇴근|
+carte de transport|교통카드||교통카드|
+passager|승객||승객|
+chauffeur (poli)|기사님||기사님|
+retard (train, avion)|연착||연착|
+embarquement|탑승||탑씅|
+vallée (ruisseau de montagne)|계곡||계곡|
+éclair|번개||번개|
+tonnerre|천둥||천둥|
+brouillard|안개||안개|
+poussière jaune|황사||황사|
+écart de température jour/nuit|일교차||일교차|
+prévisions météo|일기예보||일기예보|
+fortes chutes de neige|폭설||폭썰|
+précipitations|강수량||강수량|
+côte (littoral)|해안||해안|
+île|섬||섬|
+lac|호수||호수|
+forêt|숲||숩|
+champs, plaine|들판||들판|
+rocher|바위||바위|
+terre (sol)|흙||흑|
+grotte|동굴||동굴|
+feuille d'arbre|나뭇잎||나문닙|
+feuillage d'automne|단풍||단풍|
+pétale|꽃잎||꼰닙|
+fruit (d'un arbre)|열매||열매|
+graine|씨앗||씨앋|
+racine|뿌리||뿌리|
+déclaration (d'amour), aveu|고백||고백|
+fréquentation (relation)|교제||교제|
+amour à sens unique|짝사랑||짝싸랑|
+premier amour|첫사랑||첟싸랑|
+type idéal|이상형||이상형|
+relation amoureuse|연애||여내|
+séparation, adieu|이별||이별|
+ancien camarade de classe|동창||동창|
+du même âge|동갑||동갑|
+dispute verbale|말다툼||말다툼|
+bavardage|수다||수다|
+blague|농담||농담|
+insulte, gros mot|욕||욕|
+médisance|험담||험담|
+réseau (relations)|인맥||인맥|
+coordonnées|연락처||열락처|
+carton d'invitation|초대장||초대장|
+argent offert à un mariage|축의금||추기금|
+argent de condoléances|조의금||조의금|
+funérailles|장례식||장녜식|
+fête du premier anniversaire|돌잔치||돌잔치|
+pendaison de crémaillère|집들이||집뜨리|
+60e anniversaire|환갑||환갑|
+instrument de musique|악기||악끼|
+interprétation (musique)|연주||연주|
+pêche (à la ligne)|낚시||낙씨|
+destination (voyage)|여행지||여행지|
+lieu célèbre|명소||명소|
+site historique|유적지||유적찌|
+mémorial|기념관||기념관|
+salle de spectacle|공연장||공연장|
+pièce de théâtre|연극||연극|
+émission de variétés|예능||예능|
+abonnement|구독||구독|
+nombre de vues|조회수||조회쑤|
+commentaire (en ligne)|댓글||댇끌|
+sujet qui fait parler|화제||화제|
+abréviation|줄임말||주림말|
+néologisme|신조어||신조어|
+orthographe|맞춤법||맏춤뻡|
+espacement des mots|띄어쓰기||띠어쓰기|
+langage poli|존댓말||존댄말|
+langage familier|반말||반말|
+proverbe|속담||속땀|
+expression idiomatique|관용어||과뇽어|`
+};
+let all=[],seen=new Set(),base=[];
+const parse=k=>RAW[k].trim().split('\n').map(l=>{const[fr,ko,po,pk,pp]=l.split('|');return{fr:fr.trim(),ko:ko.trim(),po:(po||'').trim(),pk:(pk||'').trim(),pp:(pp||'').trim()}}).filter(c=>{if(seen.has(c.ko))return false;seen.add(c.ko);return true});
+for(const k in RAW)if(k!=='Ajout')base=base.concat(parse(k));
+const add=parse('Ajout');
+let s=20261214;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+const mix=a=>{for(let j=a.length-1;j>0;j--){const r=Math.floor(rnd()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+mix(base);mix(add);all=base.concat(add);
+const DECKS={},per=10;let N=0;
+for(const g of[base,add])for(let n=0;n<g.length;n+=per)DECKS['Paquet '+(++N)]=g.slice(n,n+per);
+const $=id=>document.getElementById(id);
+let store={};try{store=JSON.parse(localStorage.getItem('topik34')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('topik34',JSON.stringify(store))}catch(e){}};
+store.known=store.known||{};store.bad=store.bad||{};
+let deck=store.deck&&DECKS[store.deck]?store.deck:"Paquet 1",rev=!!store.rev,onlyBad=false,list=[],i=0,flipped=false,missed=[];
+const shuf=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+$('total').textContent=all.length+' cartes · '+N+' paquets de 10';
+function build(){list=DECKS[deck].filter(c=>onlyBad?store.bad[c.ko]:true);start(list)}
+function start(l){list=shuf(l);missed=[];i=0;render()}
+const keys=Object.keys(DECKS);
+function st(k){const d=DECKS[k];if(d.every(c=>store.known[c.ko]))return'ok';if(d.some(c=>store.bad[c.ko]))return'ko';return''}
+function navR(){$('decks').innerHTML=keys.map(k=>`<button class="${st(k)}" aria-pressed="${k===deck}" data-k="${k}">${k.replace('Paquet ','')}</button>`).join('');$('cur').textContent=deck+' / '+N;$('prev').disabled=deck===keys[0];$('next').disabled=deck===keys[N-1]}
+function go(k){deck=k;store.deck=k;save();$('dd').open=false;build()}
+function render(){
+ navR();flipped=false;
+ const k=DECKS[deck].filter(c=>store.known[c.ko]).length;
+ $('score').textContent=`${k} / ${DECKS[deck].length} sus`;
+ $('review').textContent=onlyBad?'Revoir tout le paquet':'Seulement mes « à revoir »';
+ $('dir').textContent=rev?'Sens : KR → FR':'Sens : FR → KR';
+ if(i>=list.length){
+  $('prog').style.width='100%';$('pos').textContent=list.length+' / '+list.length;$('act').hidden=true;
+  const m=missed.length;
+  $('stage').innerHTML=!list.length?`<div class="done"><b>Rien à revoir</b>Aucun mot marqué « à revoir » dans ce paquet.</div>`
+  :m?`<div class="done"><b>${m} raté${m>1?'s':''}</b>sur ${list.length} cartes.<br><br><button id="retry" class="big">Revoir les ${m} raté${m>1?'s':''}</button> <button id="again">Recommencer le paquet</button></div>`
+  :`<div class="done"><b>Tout maîtrisé</b>${list.length} / ${list.length}, rien raté.<br><br>${deck!==keys[N-1]?'<button id="nx" class="big">Paquet suivant</button> ':''}<button id="again">Recommencer le paquet</button></div>`;
+  const a=$('again');if(a)a.onclick=build;const x=$('nx');if(x)x.onclick=()=>go(keys[keys.indexOf(deck)+1]);const t=$('retry');if(t)t.onclick=()=>start(missed);return}
+ $('act').hidden=false;
+ const c=list[i],F={t:'Français',w:c.fr,ko:false},K={t:'한국어',w:c.ko,ko:true,po:c.po},[a,b]=rev?[K,F]:[F,K];
+ $('prog').style.width=(i/list.length*100)+'%';$('pos').textContent=(i+1)+' / '+list.length;
+ $('stage').innerHTML=`<div class="scene"><div class="card" id="card" role="button" tabindex="0" aria-label="Retourner la carte">
+ <div class="face front"><small>${a.t}</small><div><div class="w ${a.ko?'ko':''}" lang="${a.ko?'ko':'fr'}"></div>${a.ko?'<div class="pr" lang="ko"></div>':''}${a.po?'<div class="po" lang="ko"><span>존댓말</span><b></b><i></i></div>':''}</div><span class="hint">touche pour retourner</span></div>
+ <div class="face back"><small>${b.t}</small><div><div class="w ${b.ko?'ko':''}" lang="${b.ko?'ko':'fr'}"></div>${b.ko?'<div class="pr" lang="ko"></div>':''}${b.po?'<div class="po" lang="ko"><span>존댓말</span><b></b><i></i></div>':''}</div></div></div></div>`;
+ const ws=$('stage').querySelectorAll('.w');ws[0].textContent=a.w;ws[1].textContent=b.w;
+ for(const e of $('stage').querySelectorAll('.po b'))e.textContent=c.po;
+ for(const e of $('stage').querySelectorAll('.po i'))e.textContent='['+c.pp+']';
+ for(const e of $('stage').querySelectorAll('.pr'))e.textContent='['+c.pk+']';
+ $('card').onclick=flip;
+}
+function flip(){const c=$('card');if(!c)return;flipped=!flipped;c.classList.toggle('flip',flipped)}
+function mark(ok){const c=list[i];if(!c)return;if(ok){store.known[c.ko]=1;delete store.bad[c.ko]}else{store.bad[c.ko]=1;delete store.known[c.ko];missed.push(c)}save();i++;render()}
+$('decks').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)};
+$('prev').onclick=()=>go(keys[keys.indexOf(deck)-1]);$('next').onclick=()=>go(keys[keys.indexOf(deck)+1]);
+$('yes').onclick=()=>mark(true);$('no').onclick=()=>mark(false);$('flipBtn').onclick=flip;
+$('shuffle').onclick=build;
+$('dir').onclick=()=>{rev=!rev;store.rev=rev;save();render()};
+$('review').onclick=()=>{onlyBad=!onlyBad;build()};
+$('reset').onclick=()=>{const b=$('reset');if(b.dataset.c){store.known={};store.bad={};save();b.dataset.c='';b.textContent='Remettre à zéro';build()}else{b.dataset.c=1;b.textContent='Confirmer la remise à zéro ?'}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}else if(e.key==='ArrowRight')mark(true);else if(e.key==='ArrowLeft')mark(false)});
+build();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
