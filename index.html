@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flashcards TOPIK 3 et 4</title>
-<meta name="claude:search" content="Application de flashcards pour réviser le vocabulaire coréen de niveau intermédiaire (TOPIK 3 et 4). On voit le mot en français, on retourne la carte pour voir le coréen (et pour les verbes et adjectifs, leur forme polie en -아요/어요), avec la prononciation réelle écrite en hangeul entre crochets, puis on indique si on le savait. Une grande carte au centre, des paquets de dix mots regroupés par thèmes (santé, travail, émotions…) avec la liste des mots de chaque thème pour s'entraîner à l'écrit, et on peut revoir à la fin seulement les cartes ratées, comme Anki ou Quizlet.">
+<meta name="claude:search" content="Application de flashcards pour réviser le vocabulaire coréen de niveau intermédiaire (TOPIK 3 et 4). On voit le mot en français, on retourne la carte pour voir le coréen (et pour les verbes et adjectifs, leur forme polie en -아요/어요), avec la prononciation réelle écrite en hangeul entre crochets, puis on indique si on le savait. Une grande carte au centre, des paquets de dix mots regroupés par thèmes (santé, travail, émotions…) avec la liste des mots de chaque thème pour s'entraîner à l'écrit, et on peut revoir à la fin seulement les cartes ratées ou faire une révision mélangée de 30 mots déjà sus, comme Anki ou Quizlet.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#0047a0">
@@ -64,6 +64,7 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color
 .act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .act button{min-height:56px;font-weight:700;font-size:16px}
 #no{border-color:var(--red);color:var(--red)}
+.mixbtn{width:100%;min-height:52px;font-weight:700;background:var(--red);border-color:var(--red);color:#fff}
 #retry,#nx{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 #yes{background:var(--blue);border-color:var(--blue);color:#fff}
 .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -84,6 +85,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:5px;padding:0 5px}
 <div><div class="bar"><i id="prog"></i></div><div class="meta"><span id="pos"></span><span id="score"></span></div></div>
 <div id="stage"></div>
 <div class="act" id="act"><button id="no">À revoir</button><button id="yes">Je savais</button></div>
+<button id="mix" class="mixbtn">Révision mélangée · 30 mots que je connais</button>
 <div class="tools">
 <button id="flipBtn">Retourner</button>
 <button id="shuffle">Mélanger</button>
@@ -2208,11 +2210,12 @@ const $=id=>document.getElementById(id);
 let store={};try{store=JSON.parse(localStorage.getItem('topik34')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('topik34',JSON.stringify(store))}catch(e){}};
 store.known=store.known||{};store.bad=store.bad||{};
-let deck=store.deck&&DECKS[store.deck]?store.deck:"Paquet 1",rev=!!store.rev,onlyBad=false,list=[],i=0,flipped=false,missed=[];
+let deck=store.deck&&DECKS[store.deck]?store.deck:"Paquet 1",rev=!!store.rev,onlyBad=false,list=[],i=0,flipped=false,missed=[],mix30=false;
 const shuf=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
 $('total').textContent=all.length+' cartes · '+N+' paquets · '+THEMES.length+' thèmes';
-function build(){list=DECKS[deck].filter(c=>onlyBad?store.bad[c.ko]:true);start(list)}
+function build(){mix30=false;list=DECKS[deck].filter(c=>onlyBad?store.bad[c.ko]:true);start(list)}
 function start(l){list=shuf(l);missed=[];i=0;render()}
+function review(){mix30=true;onlyBad=false;start(shuf(all.filter(c=>store.known[c.ko])).slice(0,30))}
 const keys=Object.keys(DECKS);
 function st(k){const d=DECKS[k];if(d.every(c=>store.known[c.ko]))return'ok';if(d.some(c=>store.bad[c.ko]))return'ko';return''}
 function navR(){let last='';$('decks').innerHTML=keys.map(k=>{const t=DT[k],hd=t!==last?`<h3>${t}</h3>`:'';last=t;return hd+`<button class="${st(k)}" aria-pressed="${k===deck}" data-k="${k}">${k.replace('Paquet ','')}</button>`}).join('');$('cur').textContent=deck+' / '+N;
@@ -2225,15 +2228,17 @@ function render(){
  navR();flipped=false;
  const k=DECKS[deck].filter(c=>store.known[c.ko]).length;
  $('score').textContent=`${k} / ${DECKS[deck].length} sus`;
+ $('tbtn').hidden=mix30;if(mix30){$('tname').textContent='Révision mélangée';$('tpos').textContent=`${list.length} mots tirés au hasard parmi ceux que tu connais`;$('tlist').hidden=true;$('score').textContent='';$('cur').textContent='Révision mélangée'}
  $('review').textContent=onlyBad?'Revoir tout le paquet':'Seulement mes « à revoir »';
  $('dir').textContent=rev?'Sens : KR → FR':'Sens : FR → KR';
  if(i>=list.length){
   $('prog').style.width='100%';$('pos').textContent=list.length+' / '+list.length;$('act').hidden=true;
   const m=missed.length;
-  $('stage').innerHTML=!list.length?`<div class="done"><b>Rien à revoir</b>Aucun mot marqué « à revoir » dans ce paquet.</div>`
-  :m?`<div class="done"><b>${m} raté${m>1?'s':''}</b>sur ${list.length} cartes.<br><br><button id="retry" class="big">Revoir les ${m} raté${m>1?'s':''}</button> <button id="again">Recommencer le paquet</button></div>`
-  :`<div class="done"><b>Tout maîtrisé</b>${list.length} / ${list.length}, rien raté.<br><br>${deck!==keys[N-1]?'<button id="nx" class="big">Paquet suivant</button> ':''}<button id="again">Recommencer le paquet</button></div>`;
-  const a=$('again');if(a)a.onclick=build;const x=$('nx');if(x)x.onclick=()=>go(keys[keys.indexOf(deck)+1]);const t=$('retry');if(t)t.onclick=()=>start(missed);return}
+  $('stage').innerHTML=!list.length&&mix30?`<div class="done"><b>Pas encore de mots sus</b>Marque des mots avec « Je savais » dans les paquets, puis reviens ici.</div>`
+  :!list.length?`<div class="done"><b>Rien à revoir</b>Aucun mot marqué « à revoir » dans ce paquet.</div>`
+  :m?`<div class="done"><b>${m} raté${m>1?'s':''}</b>sur ${list.length} cartes.<br><br><button id="retry" class="big">Revoir les ${m} raté${m>1?'s':''}</button> <button id="again">${mix30?'Nouvelle révision':'Recommencer le paquet'}</button></div>`
+  :`<div class="done"><b>Tout maîtrisé</b>${list.length} / ${list.length}, rien raté.<br><br>${!mix30&&deck!==keys[N-1]?'<button id="nx" class="big">Paquet suivant</button> ':''}<button id="again">${mix30?'Nouvelle révision':'Recommencer le paquet'}</button></div>`;
+  const a=$('again');if(a)a.onclick=mix30?review:build;const x=$('nx');if(x)x.onclick=()=>go(keys[keys.indexOf(deck)+1]);const t=$('retry');if(t)t.onclick=()=>start(missed);return}
  $('act').hidden=false;
  const c=list[i],F={t:'Français',w:c.fr,ko:false},K={t:'한국어',w:c.ko,ko:true,po:c.po},[a,b]=rev?[K,F]:[F,K];
  $('prog').style.width=(i/list.length*100)+'%';$('pos').textContent=(i+1)+' / '+list.length;
@@ -2252,7 +2257,8 @@ $('decks').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)};
 $('tbtn').onclick=()=>{const l=$('tlist'),o=l.hidden;l.hidden=!o;$('tbtn').setAttribute('aria-expanded',o)};
 $('prev').onclick=()=>go(keys[keys.indexOf(deck)-1]);$('next').onclick=()=>go(keys[keys.indexOf(deck)+1]);
 $('yes').onclick=()=>mark(true);$('no').onclick=()=>mark(false);$('flipBtn').onclick=flip;
-$('shuffle').onclick=build;
+$('shuffle').onclick=()=>mix30?review():start(list);
+$('mix').onclick=review;
 $('dir').onclick=()=>{rev=!rev;store.rev=rev;save();render()};
 $('review').onclick=()=>{onlyBad=!onlyBad;build()};
 $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c){store.known={};store.bad={};save();b.dataset.c='';b.textContent='Remettre à zéro';build()}else{b.dataset.c=1;b.textContent='Confirmer la remise à zéro ?'}};
